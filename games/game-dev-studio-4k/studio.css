@@ -59,3 +59,4 @@ claude-share:not(:defined){display:none}
 
 .row.lv{grid-template-columns:minmax(0,1fr) auto}.kd{display:inline-block;min-width:58px;color:var(--mut);font-size:13px}.chk{display:flex;gap:10px;align-items:center;padding:8px 10px;background:var(--fd);border-radius:8px;margin-bottom:4px}.chk span{flex:1}.chk b{flex:none;color:var(--mut)}.chk.bad b{color:var(--ac)}#bRec.on{background:var(--ac);color:#fff}
 body.playing #bHere{display:none}@media(max-width:760px){#bHere{display:none}}
+.dot{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #0008;pointer-events:none}body.playing .dot{display:none}

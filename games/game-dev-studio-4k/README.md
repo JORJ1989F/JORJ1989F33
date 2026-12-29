@@ -8,6 +8,10 @@ A 3D game maker that runs in the browser and draws at up to 3840 × 2160. Place 
 
 291 models, 54 materials, 12 skies, 49 abilities, 27 rule events and 24 rule actions, 10 ways to play, 8 sample games and 8 ready-made maps. Games can have several levels.
 
+## Controllers
+
+Xbox, PlayStation and most other controllers work in every game, in the menus and in the studio view, and in web, web app and Godot exports. Press any button to wake it up. The full list is under the ? button. Library panels and dialogs still need a mouse or touch.
+
 ## Run it
 
 Open `index.html` from a web address. GitHub Pages works: in the repository choose Settings, Pages, Deploy from a branch, `main`, `/ (root)`.
