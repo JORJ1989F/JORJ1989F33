@@ -3,11 +3,11 @@
 'use strict';
 (() => {
 const T = THREE, G = window.GDS, { rng, fbm, lerp, clamp, smooth, D2R } = G, V3 = T.Vector3;
-const PI = Math.PI, C = h => new T.Color(h);
+const PI = Math.PI, sin = Math.sin, C = h => new T.Color(h);
 
 /* ---------------- shape helpers */
 const S = {
-  box: (w, h, d, b = .04) => b > 0 ? new T.RoundedBoxGeometry(w, h, d, 3, Math.min(b, w / 2.01, h / 2.01, d / 2.01)) : new T.BoxGeometry(w, h, d),
+  box: (w, h, d, b = .04) => b > .012 ? new T.RoundedBoxGeometry(w, h, d, b < .035 ? 1 : 2, Math.min(b, w / 2.01, h / 2.01, d / 2.01)) : new T.BoxGeometry(w, h, d),
   sph: (r, a = 32, b = 20) => new T.SphereGeometry(r, a, b),
   dome: (r, a = 32, b = 12) => new T.SphereGeometry(r, a, b, 0, PI * 2, 0, PI / 2),
   cyl: (rt, rb, h, n = 28, b = .02) => { b = Math.min(b, h / 2.1, Math.max(rt, .001), Math.max(rb, .001)); const y = h / 2, p = [[0, -y], [rb - b, -y], [rb, -y + b], [rt, y - b], [Math.max(0, rt - b), y], [0, y]]; return S.lathe(p, n, true); },
@@ -67,7 +67,7 @@ class KB {
 G.KB = KB;
 
 /* ---------------- the kit: name, group, build */
-const A = {}; G.ASSETS = A; const GROUPS = G.GROUPS = ['Shapes', 'Platforms', 'Nature', 'Buildings', 'Racing', 'Farm', 'Arena', 'Pickups', 'Characters', 'Vehicles', 'Lights and effects', 'Zones'];
+const A = {}; G.ASSETS = A; const GROUPS = G.GROUPS = ['Shapes', 'Platforms', 'Nature', 'Buildings', 'City', 'Racing', 'Farm', 'Arena', 'Pickups', 'Characters', 'Vehicles', 'Lights and effects', 'Zones'];
 const def = (id, name, group, build, o = {}) => { A[id] = { id, name, group, build, ...o }; };
 const T1 = { tint: true };
 
@@ -236,6 +236,7 @@ const zone = (id, name, col, beh) => def(id, name, 'Zones', k => { k.box(4, 3, 4
 zone('goal', 'Finish zone', '#3fa65a', [{ t: 'goal' }]); zone('checkpoint', 'Checkpoint zone', '#2e7fd1', [{ t: 'checkpoint' }]); zone('killzone', 'Danger zone', '#d8402c', [{ t: 'hazard', damage: 100 }]); zone('trigger', 'Trigger zone', '#e0a13a', [{ t: 'zone', name: 'zone 1' }]);
 def('waypoint', 'Point marker', 'Zones', k => k.add(S.lathe([[0, 0], [.22, .6], [0, .8]], 4, true), 'gloss', '#b45ad8', {}), { ghost: 1 });
 
+G.kit = { def, S, C, human, hairCap, sword, HU, wheel, wheels, archs, windowAt, door, gable, trunk, crown, island, pick, zone, T1, PI };
 const cache = {}; G.geo = (id, lod = 0) => { const key = id + (lod ? '~' : ''); if (cache[key]) return cache[key]; const a = A[id] || A.box; let h = 7; for (const c of id) h = h * 31 + c.charCodeAt(0) | 0; const k = new KB(Math.abs(h) % 9999 + 1); k.lod = lod; a.build(k); return cache[key] = k.done(); };
 /* trees and bushes with many leaves get a lighter far version */
 G.hasLod = id => { const a = A[id]; if (!a || a.group !== 'Nature') return false; const g = G.geo(id); return g.nodes[0].geo.index.count > 9000; };
@@ -250,11 +251,14 @@ G.pose = (n, rig, s, dt) => {
     n.ArmL.rotation.x = w * .85 * a - air * 1.0; n.ArmR.rotation.x = -w * .85 * a - air * .8; n.ArmL.rotation.z = .1 + air * .7 + id * .02; n.ArmR.rotation.z = -.1 - air * .7 - id * .02; n.ForeL.rotation.x = -.25 - .7 * a; n.ForeR.rotation.x = -.25 - .7 * a; n.Torso.rotation.y = w * .16 * a; n.Torso.rotation.x = .02 * id; n.Head.rotation.y = -w * .1 * a; n.Head.rotation.x = -.08 * a * sp;
     if (s.atk > 0) { const u = 1 - s.atk, k = u < .28 ? -u / .28 : -1 + 2.7 * smooth(.28, .6, u) - 1.7 * smooth(.7, 1, u); const f = s.combo % 2 ? -1 : 1; n.Torso.rotation.y = k * .75 * f; n.ArmR.rotation.x = -1.35 + k * .55; n.ArmR.rotation.z = -.3 + k * .4 * f; n.ForeR.rotation.x = -.35; H.rotation.x += .1; }
     if (s.work > 0) { const u = Math.sin(s.work * Math.PI); n.Torso.rotation.x = .7 * u; n.ArmL.rotation.x = -1.1 * u; n.ArmR.rotation.x = -1.1 * u; n.Hips.position.y -= .16 * u; n.LegL.rotation.x = n.LegR.rotation.x = -.5 * u; n.ShinL.rotation.x = n.ShinR.rotation.x = .95 * u; }
+    if (s.aim > 0) { const k = s.aim; n.ArmR.rotation.x = lerp(n.ArmR.rotation.x, -1.42, k); n.ArmR.rotation.z = lerp(n.ArmR.rotation.z, .05, k); n.ForeR.rotation.x = lerp(n.ForeR.rotation.x, -.15, k); n.ArmL.rotation.x = lerp(n.ArmL.rotation.x, -1.3, k); n.ArmL.rotation.z = lerp(n.ArmL.rotation.z, -.55, k); n.ForeL.rotation.x = lerp(n.ForeL.rotation.x, -.3, k); }
+    if (s.up > 0) { n.ArmL.rotation.x = n.ArmR.rotation.x = 0; n.ArmL.rotation.z = 2.5; n.ArmR.rotation.z = -2.5; } if (s.climb > 0) { const q = Math.sin(s.t * 9) * (sp > .1 ? .5 : 0); n.ArmL.rotation.x = -2.3 + q; n.ArmR.rotation.x = -2.3 - q; n.ArmL.rotation.z = n.ArmR.rotation.z = 0; n.LegL.rotation.x = -.7 - q; n.LegR.rotation.x = -.7 + q; n.ShinL.rotation.x = n.ShinR.rotation.x = 1; }
     if (s.dead) { s.d = Math.min(1, (s.d || 0) + dt * 2.4); H.rotation.x = -s.d * 1.5; H.position.y = lerp(s.y0, .2, s.d); } else s.d = 0;
   } else if (rig === 'slime') { s.ph = (s.ph || 0) + dt * (2.5 + sp * 6); const b = Math.sin(s.ph) * (.05 + sp * .13); H.scale.set(1 - b * .6, 1 + b, 1 - b * .6); H.position.y = Math.max(0, Math.sin(s.ph)) * sp * .4; if (s.dead) { s.d = Math.min(1, (s.d || 0) + dt * 3); H.scale.set(1 + s.d * .6, 1 - s.d * .9, 1 + s.d * .6); } }
   else if (rig === 'drone') { H.position.y = s.y0 + Math.sin(s.t * 2.4) * .12; H.rotation.x = sp * .3; if (s.dead) { s.d = (s.d || 0) + dt; H.position.y = Math.max(.25, s.y0 - s.d * 4); H.rotation.z = s.d * 3; } }
+  else if (rig === 'bat') { H.position.y = s.y0 + sin(s.t * 3) * .15; const f = sin(s.t * 14) * .75; n.ArmL.rotation.z = f; n.ArmR.rotation.z = -f; if (s.dead) { s.d = (s.d || 0) + dt; H.position.y = Math.max(.2, s.y0 - s.d * 4); } }
   else if (rig === 'bird') { s.ph = (s.ph || 0) + dt * 15 * Math.min(1, sp * 3); const a = Math.min(1, sp * 3); n.LegL.rotation.x = Math.sin(s.ph) * .8 * a; n.LegR.rotation.x = -Math.sin(s.ph) * .8 * a; const pk = !a && Math.sin(s.t * .7 + (s.seed || 0)) > .55 ? Math.abs(Math.sin(s.t * 6)) : 0; n.Head.rotation.x = pk * 1.5; n.Head.position.z = .17 + Math.sin(s.ph * 2) * .025 * a; }
-  else if (rig === 'quad') { s.ph = (s.ph || 0) + dt * 5 * Math.min(1, sp * 3); const a = Math.min(1, sp * 3) * .45, w = Math.sin(s.ph); n.LegL.rotation.x = w * a; n.LegR.rotation.x = -w * a; n.HindL.rotation.x = -w * a; n.HindR.rotation.x = w * a; n.Head.rotation.x = a ? .05 : .3 + Math.sin(s.t * .5 + (s.seed || 0)) * .35; }
+  else if (rig === 'quad') { s.ph = (s.ph || 0) + dt * 5 * Math.min(1, sp * 3); const a = Math.min(1, sp * 3) * .45, w = Math.sin(s.ph); n.LegL.rotation.x = w * a; n.LegR.rotation.x = -w * a; n.HindL.rotation.x = -w * a; n.HindR.rotation.x = w * a; if (n.LegL2) { n.LegL2.rotation.x = -w * a; n.LegR2.rotation.x = w * a; n.HindL2.rotation.x = w * a; n.HindR2.rotation.x = -w * a; } if (n.Head) n.Head.rotation.x = a ? .05 : .3 + Math.sin(s.t * .5 + (s.seed || 0)) * .35; }
 };
-G.rigs = { human: 1, slime: 1, drone: 1, bird: 1, quad: 1 };
+G.rigs = { human: 1, slime: 1, drone: 1, bird: 1, quad: 1, bat: 1 };
 })();

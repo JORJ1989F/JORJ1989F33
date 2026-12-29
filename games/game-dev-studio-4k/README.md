@@ -4,6 +4,10 @@ Produced by Jack Orville Rose Jr.
 
 A 3D game maker that runs in the browser and draws at up to 3840 × 2160. Place models, shape the land, lay roads, give objects abilities, write rules without code, press Play, then export.
 
+## What is in it
+
+291 models, 54 materials, 12 skies, 49 abilities, 27 rule events and 24 rule actions, 10 ways to play, 8 sample games and 8 ready-made maps. Games can have several levels.
+
 ## Run it
 
 Open `index.html` from a web address. GitHub Pages works: in the repository choose Settings, Pages, Deploy from a branch, `main`, `/ (root)`.
@@ -24,8 +28,9 @@ To try it on your own computer, run `python3 -m http.server` in this folder and 
 ## Files
 
 - `editor.js`, `studio.css`: the studio itself
-- `rt-core.js`, `rt-kit.js`, `rt-world.js`, `rt-game.js`: the engine, shared by the studio and every exported game
-- `starters.js`: the platformer, racing, farming and arena starter games
+- `rt-core.js`, `rt-kit.js`, `rt-kit2.js`, `rt-world.js`, `rt-game.js`, `rt-game2.js`: the engine, shared by the studio and every exported game
+- `starters.js`, `starters2.js`: the eight sample games
+- `maps.js`: the eight ready-made maps
 - `export.js`, `godot.js`, `godot-files.js`: the exporters, with the Godot scripts and shaders
 - `vendor`: three.js and cannon-es, both MIT licensed, with their licences at the top of the file
 

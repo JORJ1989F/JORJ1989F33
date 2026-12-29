@@ -111,8 +111,8 @@ class MatLib {
     if (p) {
       const o = { color: col, roughness: p.rough, metalness: p.metal || 0, vertexColors: true };
       if (p.coat) m = new T.MeshPhysicalMaterial({ ...o, clearcoat: .45, clearcoatRoughness: .3, specularIntensity: .6, metalness: .05 });
-      else if (p.glass) m = new T.MeshPhysicalMaterial({ ...o, transparent: true, opacity: .32, envMapIntensity: 1.4 });
-      else if (p.glow) { m = new T.MeshStandardMaterial({ ...o, emissive: col, emissiveIntensity: 2.1 }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=vColor.rgb;'); }; m.customProgramCacheKey = () => 'glow'; }
+      else if (p.glass) m = new T.MeshPhysicalMaterial({ ...o, transparent: true, opacity: p.op || .32, envMapIntensity: 1.4 });
+      else if (p.glow) { m = new T.MeshStandardMaterial({ ...o, emissive: col, emissiveIntensity: p.gi || 2.1 }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=vColor.rgb;'); }; m.customProgramCacheKey = () => 'glow'; }
       else if (p.leaf) {
         m = new T.MeshStandardMaterial({ ...o, side: T.DoubleSide });
         m.onBeforeCompile = s => { s.uniforms.uT = this.time; s.uniforms.uW = this.wind; s.uniforms.uSee = this.see;
@@ -202,10 +202,10 @@ const LAYERS = ['grass', 'dirt', 'sand', 'rock', 'snow']; G.LAYERS = LAYERS;
 const BLEND = `vec4 sp=texture2D(tP,(vW.xz/tS+.5)*${((TN - 1) / TN).toFixed(6)}+${(.5 / TN).toFixed(6)});float gw=clamp(1.-dot(sp,vec4(1.)),0.,1.);vec3 wn=normalize(vWN);float jit=mn(vW.xz*.7)*.5+mn(vW.xz*2.3)*.25;float steep=smoothstep(.80,.64,wn.y+jit*.1-.04)*(1.-sp.w);
 vec2 q=vW.xz;float w[5];w[0]=gw*(1.-steep);w[1]=sp.x*(1.-steep);w[2]=sp.y*(1.-steep*.6);w[3]=sp.z+steep*(1.-sp.z);w[4]=sp.w;vec3 cs[5];vec4 bs[5];
 ${LAYERS.map((l, i) => { const k = (1 / SURF[l].tile).toFixed(4); return i === 3 ? `{vec3 tw=pow(abs(wn),vec3(4.));tw/=tw.x+tw.y+tw.z;cs[3]=texture2D(a3,q*${k}).rgb*tw.y+texture2D(a3,vW.zy*${k}).rgb*tw.x+texture2D(a3,vW.xy*${k}).rgb*tw.z;bs[3]=texture2D(b3,q*${k})*tw.y+texture2D(b3,vW.zy*${k})*tw.x+texture2D(b3,vW.xy*${k})*tw.z;}` : `cs[${i}]=texture2D(a${i},q*${k}).rgb;bs[${i}]=texture2D(b${i},q*${k});`; }).join('\n')}
-float mx=0.;for(int i=0;i<5;i++){w[i]=w[i]>.004?w[i]+bs[i].w*.55*min(1.,w[i]*5.):0.;mx=max(mx,w[i]);}float sw=0.;vec3 tc=vec3(0.);vec4 tb=vec4(0.);for(int i=0;i<5;i++){float k=max(w[i]-mx+.22,0.)*step(.004,w[i]);sw+=k;tc+=cs[i]*k;tb+=bs[i]*k;}tc/=sw;tb/=sw;
+float mx=0.;for(int i=0;i<5;i++){w[i]=w[i]>.004?w[i]+bs[i].w*.55*min(1.,w[i]*5.):0.;mx=max(mx,w[i]);}float sw=0.;vec3 tc=vec3(0.);vec4 tb=vec4(0.);for(int i=0;i<5;i++){float k=max(w[i]-mx+.22,0.)*step(.004,w[i]);sw+=k;tc+=cs[i]*uLT[i]*k;tb+=bs[i]*k;}tc/=sw;tb/=sw;
 float mac=mn(q*.035)*.5+mn(q*.13+9.)*.3+mn(q*.5)*.2;tc*=.72+.56*mac;tc=mix(tc,tc*vec3(1.16,1.04,.76),smoothstep(.45,.75,mn(q*.05+31.))*.5*gw);float wet=smoothstep(uWet+.55,uWet+.05,vW.y);tc*=1.-.45*wet;`;
 class Terrain {
-  constructor(w) { this.w = w; this.n = TN; this.h0 = new Float32Array(TN * TN); this.h = new Float32Array(TN * TN); this.p = new Uint8Array(TN * TN * 4); this.g = new Uint8Array(TN * TN).fill(255); this.size = 200; this.road = new Float32Array(TN * TN);
+  constructor(w) { this.w = w; this.LT = LAYERS.map(() => new T.Color(1, 1, 1)); this.n = TN; this.h0 = new Float32Array(TN * TN); this.h = new Float32Array(TN * TN); this.p = new Uint8Array(TN * TN * 4); this.g = new Uint8Array(TN * TN).fill(255); this.size = 200; this.road = new Float32Array(TN * TN);
     this.hTex = new T.DataTexture(this.h, TN, TN, T.RedFormat, T.FloatType); this.pTex = new T.DataTexture(this.p, TN, TN, T.RGBAFormat); this.pTex.magFilter = this.pTex.minFilter = T.LinearFilter; this.gT = new Uint8Array(TN * TN).fill(255); this.gTex = new T.DataTexture(this.gT, TN, TN, T.RedFormat); this.gTex.magFilter = this.gTex.minFilter = T.LinearFilter; this.gTex.unpackAlignment = 1; }
   build(size) {
     if (this.mesh && this.size === size) return this.refresh(); this.size = size; const n = TN, s = size / (n - 1);
@@ -217,11 +217,11 @@ class Terrain {
     if (!this.mat) this.mat = this.makeMat(); this.mesh = new T.Mesh(g, this.mat); this.mesh.receiveShadow = this.mesh.castShadow = true; this.mesh.name = 'Terrain'; this.w.scene.add(this.mesh); this.u.tS.value = size; this.refresh();
   }
   makeMat() {
-    const m = new T.MeshStandardMaterial({ roughness: 1, metalness: 0 }), L = this.w.tex; this.u = { tP: { value: this.pTex }, tS: { value: this.size }, uCur: { value: new T.Vector4(0, 0, 0, 0) }, uWet: { value: -99 } };
+    const m = new T.MeshStandardMaterial({ roughness: 1, metalness: 0 }), L = this.w.tex; this.u = { tP: { value: this.pTex }, tS: { value: this.size }, uCur: { value: new T.Vector4(0, 0, 0, 0) }, uWet: { value: -99 }, uLT: { value: this.LT } };
     const set = () => LAYERS.forEach((l, i) => { const t = L.get(l); this.u['a' + i] = this.u['a' + i] || { value: null }; this.u['b' + i] = this.u['b' + i] || { value: null }; this.u['a' + i].value = t.a.texture; this.u['b' + i].value = t.b.texture; }); set(); this.refreshTex = set;
     m.onBeforeCompile = s => { Object.assign(s.uniforms, this.u);
       s.vertexShader = 'varying vec3 vW;varying vec3 vWN;' + '\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position;vWN=normal;');
-      s.fragmentShader = `varying vec3 vW;varying vec3 vWN;uniform sampler2D tP;uniform float tS,uWet;uniform vec4 uCur;uniform mat3 normalMatrix;${LAYERS.map((l, i) => `uniform sampler2D a${i},b${i};`).join('')}${MACRO}` + '\n' + s.fragmentShader
+      s.fragmentShader = `varying vec3 vW;varying vec3 vWN;uniform sampler2D tP;uniform float tS,uWet;uniform vec3 uLT[5];uniform vec4 uCur;uniform mat3 normalMatrix;${LAYERS.map((l, i) => `uniform sampler2D a${i},b${i};`).join('')}${MACRO}` + '\n' + s.fragmentShader
         .replace('#include <map_fragment>', BLEND + 'diffuseColor.rgb*=tc;')
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(tb.z,.35,wet*.7);')
         .replace('#include <normal_fragment_maps>', 'normal=normalize(normalMatrix*normalize(vec3(wn.x+(tb.x*2.-1.)*1.2,wn.y,wn.z+(tb.y*2.-1.)*1.2)));')
@@ -230,7 +230,7 @@ class Terrain {
   }
   /* the whole ground drawn from above into one picture */
   bake(size) {
-    const r = this.w.r, rt = new T.WebGLRenderTarget(size, size, { depthBuffer: false }), m = new T.ShaderMaterial({ depthTest: false, uniforms: { ...this.u, tH: { value: this.hTex } }, vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 vU;uniform sampler2D tP,tH;uniform float tS,uWet;${LAYERS.map((l, i) => `uniform sampler2D a${i},b${i};`).join('')}${MACRO}
+    const r = this.w.r, rt = new T.WebGLRenderTarget(size, size, { depthBuffer: false }), m = new T.ShaderMaterial({ depthTest: false, uniforms: { ...this.u, tH: { value: this.hTex } }, vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 vU;uniform sampler2D tP,tH;uniform float tS,uWet;uniform vec3 uLT[5];${LAYERS.map((l, i) => `uniform sampler2D a${i},b${i};`).join('')}${MACRO}
 float hA(vec2 w){vec2 g=clamp((w/tS+.5)*${(TN - 1).toFixed(1)},0.,${(TN - 1.01).toFixed(2)});ivec2 i=ivec2(g);vec2 f=g-vec2(i);return mix(mix(texelFetch(tH,i,0).r,texelFetch(tH,i+ivec2(1,0),0).r,f.x),mix(texelFetch(tH,i+ivec2(0,1),0).r,texelFetch(tH,i+ivec2(1,1),0).r,f.x),f.y);}
 void main(){vec2 xz=(vU-.5)*tS;xz.y=-xz.y;vec3 vW=vec3(xz.x,hA(xz),xz.y);float ee=tS/${(TN - 1).toFixed(1)};vec3 vWN=normalize(vec3(hA(xz-vec2(ee,0.))-hA(xz+vec2(ee,0.)),2.*ee,hA(xz-vec2(0.,ee))-hA(xz+vec2(0.,ee))));${BLEND}gl_FragColor=vec4(pow(tc,vec3(1./2.2)),1.);}` }); const q = new T.Mesh(new T.PlaneGeometry(2, 2), m), c = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), o = r.getRenderTarget(), tm = r.toneMapping; q.frustumCulled = false; r.toneMapping = T.NoToneMapping; r.setRenderTarget(rt); r.render(q, c); const b = new Uint8Array(size * size * 4); r.readRenderTargetPixels(rt, 0, 0, size, size, b); r.setRenderTarget(o); r.toneMapping = tm; rt.dispose(); m.dispose(); const d = new Uint8ClampedArray(b.length); for (let y = 0; y < size; y++) d.set(b.subarray(y * size * 4, (y + 1) * size * 4), (size - 1 - y) * size * 4); return new ImageData(d, size, size);
   }

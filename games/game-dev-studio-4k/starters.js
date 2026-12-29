@@ -14,6 +14,7 @@ class P {
 }
 const near = (pts, x, z) => { let m = 1e9; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz), 0, 1); m = Math.min(m, Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z)); } return m; };
 
+G.Maker = P; G.lineDist = near;
 function platformer() {
   const b = new P('Cloudhop Isles', 5), p = b.p; Object.assign(p.world, { sky: 'clear', hour: 9.4, sunAngle: 150, cloud: .55, haze: .25, fog: .22, water: true, waterY: -13, waterColor: '#2fb3b0', bloom: .3, exposure: 1.05 }); Object.assign(p.game, { title: 'Cloudhop Isles', camera: 'follow', dist: 7.5, fov: 58, accent: '#ffc22e', intro: 'Hop across the islands, collect at least 25 coins and reach the lighthouse tower.', hudTimer: true });
   const isl = [[-62, 40, 26, 22], [66, 70, 30, 30], [60, -30, 22, 16], [-60, -40, 24, 20], [-20, 110, 26, 24], [30, 118, 20, 12]]; b.land(260, (x, z) => { let h = -20 + fbm(x * .03, z * .03, 1) * 4; for (const [a, c, r, k] of isl) { const d = Math.hypot(x - a, z - c) / r; h += k * Math.pow(smooth(1, 0, d), 1.3) * (.75 + .6 * fbm(x * .06, z * .06, 4)); } return h; }, (x, z, h) => [0, smooth(-10.2, -12, h), 0, 0]);

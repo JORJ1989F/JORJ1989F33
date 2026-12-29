@@ -56,3 +56,6 @@ dialog{border:0;border-radius:16px;background:var(--pn);color:var(--ink);padding
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .ab.rule .f{grid-template-columns:1fr;gap:2px;min-height:0}.ab.rule header{margin-bottom:0}.ab.rule header+.f>span{display:none}
 claude-share:not(:defined){display:none}
+
+.row.lv{grid-template-columns:minmax(0,1fr) auto}.kd{display:inline-block;min-width:58px;color:var(--mut);font-size:13px}.chk{display:flex;gap:10px;align-items:center;padding:8px 10px;background:var(--fd);border-radius:8px;margin-bottom:4px}.chk span{flex:1}.chk b{flex:none;color:var(--mut)}.chk.bad b{color:var(--ac)}#bRec.on{background:var(--ac);color:#fff}
+body.playing #bHere{display:none}@media(max-width:760px){#bHere{display:none}}

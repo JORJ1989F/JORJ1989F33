@@ -5,10 +5,11 @@
 const T = THREE, G = window.GDS, { clamp, lerp, rng, D2R } = G, V3 = T.Vector3, Q4 = T.Quaternion;
 
 /* ---------------- what an object can do. The editor draws its form from this list and both exporters read it. */
-const num = (label, d, min, max, step = .1) => ({ label, d, min, max, step }), sel = (label, d, opts) => ({ label, d, opts }), txt = (label, d) => ({ label, d, text: 1 }), yes = (label, d) => ({ label, d, bool: 1 }), col = (label, d) => ({ label, d, color: 1 });
-G.ITEMS = ['coin', 'gem', 'star', 'key', 'heart', 'fuel', 'fruit', 'carrot', 'pumpkin', 'corn', 'tomato'];
+const num = (label, d, min, max, step = .1) => ({ label, d, min, max, step }), sel = (label, d, opts) => ({ label, d, opts }), txt = (label, d) => ({ label, d, text: 1 }), obj = label => ({ label, d: '', obj: 1 }), yes = (label, d) => ({ label, d, bool: 1 }), col = (label, d) => ({ label, d, color: 1 });
+G.ITEMS = ['coin', 'gem', 'star', 'key', 'heart', 'fuel', 'fruit', 'carrot', 'pumpkin', 'corn', 'tomato', 'wheat', 'strawberry', 'cabbage', 'sunflower', 'ring', 'potion', 'ammo', 'egg', 'crown', 'book', 'battery', 'feather', 'wood', 'stone', 'fish', 'milk', 'bread'];
+G.itemAsset = i => ({ fruit: 'basket', ring: 'goldring', ammo: 'ammobox', battery: 'batterypack', wood: 'woodlog', stone: 'stonechunk', milk: 'milkcan', sunflower: 'sunflower' }[i] || (G.ASSETS[i] ? i : 'coin'));
 G.BEH = {
-  player: { name: 'Player', info: 'The one you control', p: { kind: sel('Plays as', 'platformer', ['platformer', 'adventure', 'fighter', 'farmer', 'driver']), speed: num('Speed', 7, 1, 80, .5), jump: num('Jump height', 2.6, 0, 12), double: yes('Double jump', true), health: num('Health', 5, 1, 100, 1), damage: num('Attack damage', 1, 0, 50, 1) } },
+  player: { name: 'Player', info: 'The one you control', p: { kind: sel('Plays as', 'platformer', ['platformer', 'adventure', 'fighter', 'farmer', 'driver', 'shooter', 'runner', 'roller', 'pilot', 'captain']), speed: num('Speed', 7, 1, 80, .5), jump: num('Jump height', 2.6, 0, 12), double: yes('Double jump', true), health: num('Health', 5, 1, 100, 1), damage: num('Attack damage', 1, 0, 50, 1), dash: yes('Can dash', false), glide: yes('Can glide', false), walljump: yes('Wall jump', false), swim: yes('Can swim', false) } },
   collect: { name: 'Can be collected', info: 'Walk or drive into it to pick it up', p: { item: sel('Item', 'coin', G.ITEMS), value: num('Score', 1, 0, 1000, 1), respawn: num('Comes back after (s)', 0, 0, 300, 1) } },
   goal: { name: 'Finish', info: 'Reaching it wins the game', p: { item: sel('Needs item', 'none', ['none', ...G.ITEMS]), count: num('How many', 0, 0, 500, 1), text: txt('Win message', 'You made it!') } },
   checkpoint: { name: 'Checkpoint', info: 'You come back here after a fall', p: {} },
@@ -18,10 +19,10 @@ G.BEH = {
   mover: { name: 'Moves back and forth', info: 'Good for platforms, saws and lifts', p: { dx: num('Move X', 4, -100, 100, .5), dy: num('Move Y', 0, -100, 100, .5), dz: num('Move Z', 0, -100, 100, .5), time: num('Seconds one way', 3, .2, 60), wait: num('Wait at the ends', .4, 0, 20), phase: num('Start offset', 0, 0, 1, .05) } },
   spin: { name: 'Spins', info: 'Turns all the time', p: { axis: sel('Axis', 'y', ['x', 'y', 'z']), speed: num('Degrees a second', 60, -720, 720, 5) } },
   enemy: { name: 'Enemy', info: 'Hunts or guards', p: { ai: sel('Behaviour', 'chase', ['chase', 'patrol', 'shoot']), speed: num('Speed', 3.2, 0, 20), health: num('Health', 3, 1, 200, 1), damage: num('Damage', 1, 0, 50, 1), sight: num('Sees you from (m)', 16, 1, 200, 1), drop: sel('Drops', 'none', ['none', 'coin', 'gem', 'heart']) } },
-  spawner: { name: 'Sends out enemies', info: 'Each wave starts when the last one is beaten', p: { what: sel('Enemy', 'goblin', ['goblin', 'skeleton', 'slime', 'drone', 'robot']), count: num('In wave 1', 2, 1, 50, 1), grow: num('More each wave', 1, 0, 20, 1), waves: num('Waves', 5, 1, 100, 1), every: num('Seconds between', 1.2, .1, 30) } },
+  spawner: { name: 'Sends out enemies', info: 'Each wave starts when the last one is beaten', p: { what: sel('Enemy', 'goblin', ['goblin', 'skeleton', 'slime', 'drone', 'robot', 'zombie', 'mummy', 'alien', 'ghost', 'bat', 'spider', 'golem']), count: num('In wave 1', 2, 1, 50, 1), grow: num('More each wave', 1, 0, 20, 1), waves: num('Waves', 5, 1, 100, 1), every: num('Seconds between', 1.2, .1, 30) } },
   wander: { name: 'Wanders around', info: 'For animals and villagers', p: { speed: num('Speed', 1, .1, 10), radius: num('Roams within (m)', 6, 1, 100, .5) } },
   racer: { name: 'Computer racer', info: 'Drives along the road', p: { speed: num('Top speed', 34, 5, 90, 1), skill: num('Skill', .8, .1, 1, .05) } },
-  crop: { name: 'Grows crops', info: 'Plant, water, harvest', p: { kind: sel('Starts with', 'empty', ['empty', 'carrot', 'pumpkin', 'corn', 'tomato']), grow: num('Seconds to grow', 18, 2, 600, 1) } },
+  crop: { name: 'Grows crops', info: 'Plant, water, harvest', p: { kind: sel('Starts with', 'empty', ['empty', 'carrot', 'pumpkin', 'corn', 'tomato', 'wheat', 'strawberry', 'cabbage', 'sunflower']), grow: num('Seconds to grow', 18, 2, 600, 1) } },
   sell: { name: 'Sells your harvest', info: 'Turns crops and fruit into coins', p: { rate: num('Price x', 1, .1, 10) } },
   door: { name: 'Locked gate', info: 'Opens when you bring the item', p: { item: sel('Needs item', 'key', G.ITEMS), count: num('How many', 1, 1, 500, 1), keep: yes('Keep the item', false) } },
   talk: { name: 'Shows a message', info: 'Appears when you stand close', p: { text: txt('Message', 'Hello there!'), range: num('From (m)', 3, 1, 50, .5) } },
@@ -29,8 +30,37 @@ G.BEH = {
   physics: { name: 'Falls and tumbles', info: 'Can be pushed and knocked over', p: { mass: num('Weight (kg)', 10, .1, 5000, 1) } },
   breakable: { name: 'Can be smashed', info: 'Breaks when hit', p: { health: num('Hits', 1, 1, 50, 1), drop: sel('Drops', 'coin', ['none', 'coin', 'gem', 'heart', 'star']) } },
   light: { name: 'Gives light', info: 'A lamp or a glow', p: { color: col('Colour', '#ffd9a0'), power: num('Brightness', 20, 0, 400, 1), range: num('Reach (m)', 14, 1, 100, 1), y: num('Height', 0, -10, 20), flicker: yes('Flickers', false) } },
-  emitter: { name: 'Particles', info: 'Fire, smoke, sparkles, snow', p: { kind: sel('Kind', 'fire', ['fire', 'smoke', 'sparkle', 'fireflies', 'snow', 'water', 'dust']), rate: num('Amount', 1, .1, 6), y: num('Height', .2, -5, 20) } }
+  emitter: { name: 'Particles', info: 'Fire, smoke, sparkles, snow', p: { kind: sel('Kind', 'fire', ['fire', 'smoke', 'sparkle', 'fireflies', 'snow', 'water', 'dust', 'rain', 'bubbles', 'leaves', 'steam', 'confetti', 'magic', 'embers']), rate: num('Amount', 1, .1, 6), y: num('Height', .2, -5, 20) } }
 };
+Object.assign(G.BEH, {
+  teleport: { name: 'Teleports you', info: 'Moves the player to another object', p: { to: obj('To') } },
+  wind: { name: 'Blows', info: 'Pushes the player. Good for lift fans', p: { dx: num('Push X', 0, -60, 60, 1), dy: num('Push up', 34, -60, 90, 1), dz: num('Push Z', 0, -60, 60, 1), reach: num('Reaches up (m)', 7, 0, 60, .5) } },
+  conveyor: { name: 'Carries you along', info: 'Moves whatever stands on it', p: { speed: num('Speed', 5, -30, 30, .5) } },
+  crumble: { name: 'Falls when stood on', info: 'Shakes, drops, then comes back', p: { delay: num('Holds for (s)', .7, .1, 10), back: num('Comes back after (s)', 4, 0, 60, .5) } },
+  ladder: { name: 'Can be climbed', info: 'Walk into it and push forward', p: { speed: num('Climbing speed', 4, .5, 20, .5) } },
+  slippery: { name: 'Slippery', info: 'Feet and tyres lose their grip', p: { grip: num('Grip', .12, .01, 1, .01) } },
+  swing: { name: 'Swings', info: 'Like a pendulum', p: { angle: num('Angle', 62, 1, 180, 1), time: num('Seconds a swing', 2.4, .3, 30), phase: num('Start offset', 0, 0, 1, .05) } },
+  orbit: { name: 'Circles round', info: 'Flies in a ring round its place', p: { radius: num('Radius (m)', 4, .1, 100, .5), seconds: num('Seconds a turn', 6, .5, 120, .5), phase: num('Start offset', 0, 0, 1, .05) } },
+  pulse: { name: 'Grows and shrinks', info: 'Breathes in and out', p: { amount: num('How much', .25, .01, 3, .05), seconds: num('Seconds', 1.6, .1, 30) } },
+  lookat: { name: 'Watches the player', info: 'Always turns to face you', p: {} },
+  timed: { name: 'Switches on and off', info: 'Comes and goes on a timer', p: { on: num('On for (s)', 2, .1, 60), off: num('Off for (s)', 1.6, .1, 60), phase: num('Start offset', 0, 0, 1, .05), part: { label: '', d: '', hidden: 1 } } },
+  turret: { name: 'Shoots at you', info: 'Aims and fires from where it stands', p: { every: num('Seconds between shots', 1.5, .1, 30), damage: num('Damage', 1, 1, 50, 1), range: num('Range (m)', 20, 2, 200, 1), speed: num('Shot speed', 15, 2, 80, 1) } },
+  bomb: { name: 'Explodes', info: 'Goes off when touched, hit or shot', p: { fuse: num('Fuse (s)', .7, 0, 20), radius: num('Blast (m)', 4.5, 1, 40, .5), damage: num('Damage', 2, 1, 50, 1) } },
+  powerup: { name: 'Gives a power', info: 'For a short time', p: { kind: sel('Power', 'speed', ['speed', 'shield', 'magnet', 'jump', 'giant', 'float']), seconds: num('Lasts (s)', 9, 1, 120, 1), respawn: num('Comes back after (s)', 14, 0, 300, 1) } },
+  heal: { name: 'Heals you', info: 'While you stand in it', p: { amount: num('Health', 1, 1, 50, 1), every: num('Every (s)', 1, .1, 30) } },
+  gravity: { name: 'Changes gravity', info: 'Inside this area', p: { scale: num('Gravity', .3, -1, 4, .05) } },
+  button: { name: 'Button', info: 'Step on it to change something', p: { target: obj('Changes'), does: sel('What happens', 'open', ['open', 'show', 'hide', 'toggle']), hold: yes('Only while pressed', false) } },
+  shop: { name: 'Sells things', info: 'Trade coins for an item', p: { item: sel('Sells', 'potion', G.ITEMS), price: num('Price', 10, 0, 9999, 1), amount: num('How many', 1, 1, 100, 1) } },
+  quest: { name: 'Gives a task', info: 'Bring items, get a reward', p: { text: txt('Asks', 'Could you bring me some wood?'), item: sel('Wants', 'wood', G.ITEMS), count: num('How many', 3, 1, 500, 1), reward: sel('Reward', 'coin', G.ITEMS), rewardn: num('Reward amount', 10, 1, 9999, 1), done: txt('Says thanks', 'Thank you!') } },
+  gather: { name: 'Can be harvested', info: 'Chop, mine or pick it with E', p: { item: sel('Gives', 'wood', G.ITEMS), hits: num('Hits needed', 3, 1, 50, 1), respawn: num('Grows back after (s)', 20, 0, 600, 1), tool: txt('Button says', 'Chop') } },
+  craft: { name: 'Makes things', info: 'Turns items into something new', p: { a: sel('Needs', 'wood', G.ITEMS), an: num('Amount', 3, 1, 100, 1), b: sel('And', 'stone', G.ITEMS), bn: num('Amount', 1, 0, 100, 1), makes: sel('Makes', 'key', G.ITEMS), n: num('Amount', 1, 1, 100, 1) } },
+  fishing: { name: 'Fishing spot', info: 'Cast with E and wait', p: { item: sel('Catch', 'fish', G.ITEMS), seconds: num('Seconds to wait', 3, .5, 60, .5) } },
+  produce: { name: 'Makes items over time', info: 'Hens lay eggs, cows give milk', p: { item: sel('Item', 'egg', G.ITEMS), every: num('Every (s)', 14, 1, 600, 1) } },
+  gate: { name: 'Ring to pass', info: 'Go through them in order', p: { order: num('Number', 1, 1, 999, 1) } },
+  boss: { name: 'Boss', info: 'A big enemy with a health bar', p: { title: txt('Name', 'The Stone King'), health: num('Health', 30, 1, 9999, 1), damage: num('Damage', 2, 1, 100, 1), speed: num('Speed', 2.6, 0, 20), summon: sel('Calls for help', 'none', ['none', 'goblin', 'skeleton', 'slime', 'bat', 'spider', 'zombie']) } },
+  companion: { name: 'Follows the player', info: 'A pet or a friend', p: { speed: num('Speed', 7.5, 1, 40, .5), distance: num('Keeps back (m)', 2.2, .5, 20), fetch: yes('Fetches items', true) } },
+  target: { name: 'Target', info: 'Hit or shoot it for points', p: { score: num('Points', 5, 0, 1000, 1), respawn: num('Comes back after (s)', 4, 0, 300, 1) } }
+});
 G.beh = (o, t) => { const b = (o.b || []).find(x => x.t === t); if (!b) return null; const r = { t }; const d = G.BEH[t].p; for (const k in d) r[k] = b[k] === undefined ? d[k].d : b[k]; return r; };
 
 /* ---------------- colliders: boxes, upright cylinders and spheres, plus the ground */
@@ -66,7 +96,7 @@ class Particles {
     this.max = max; this.l = []; const g = this.g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); this.A = new T.InstancedBufferAttribute(new Float32Array(max * 4), 4).setUsage(T.DynamicDrawUsage); this.B = new T.InstancedBufferAttribute(new Float32Array(max * 4), 4).setUsage(T.DynamicDrawUsage); this.D = new T.InstancedBufferAttribute(new Float32Array(max * 2), 2).setUsage(T.DynamicDrawUsage); g.setAttribute('iA', this.A); g.setAttribute('iB', this.B); g.setAttribute('iD', this.D); g.instanceCount = 0;
     this.m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: add ? T.AdditiveBlending : T.NormalBlending, vertexShader: `attribute vec4 iA,iB;attribute vec2 iD;varying vec2 vU;varying vec4 vC;varying float vS;void main(){vU=position.xy;vC=iB;vS=iD.y;float c=cos(iD.x),s=sin(iD.x);vec4 p=viewMatrix*vec4(iA.xyz,1.);p.xy+=vec2(position.x*c-position.y*s,position.x*s+position.y*c)*iA.w;gl_Position=projectionMatrix*p;}`,
       fragmentShader: `varying vec2 vU;varying vec4 vC;varying float vS;float h(vec2 p){p=fract(p*vec2(.1031,.113));p+=dot(p,p.yx+33.3);return fract(p.x*p.y*51.7);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-void main(){float d=length(vU);float a=vS<0.?smoothstep(1.,.2,d+(n(vU*2.6-vS*9.)*.6+n(vU*6.-vS*4.)*.3-.45)*.9):smoothstep(1.,.0,d);if(vS>5.)a=pow(max(0.,1.-d),2.5)+smoothstep(.09,.0,abs(vU.x))*smoothstep(1.,.0,abs(vU.y))*.6+smoothstep(.09,.0,abs(vU.y))*smoothstep(1.,.0,abs(vU.x))*.6;gl_FragColor=vec4(vC.rgb,vC.a*a);if(gl_FragColor.a<.004)discard;}` })); this.m.frustumCulled = false; this.m.renderOrder = 20; this.m.raycast = () => { }; scene.add(this.m);
+void main(){float d=length(vU);float a=vS>2.5&&vS<3.5?smoothstep(.045,.0,abs(vU.x))*smoothstep(1.,.5,abs(vU.y)):vS>3.5&&vS<4.5?step(abs(vU.x),.9)*step(abs(vU.y),.55):vS<0.?smoothstep(1.,.2,d+(n(vU*2.6-vS*9.)*.6+n(vU*6.-vS*4.)*.3-.45)*.9):smoothstep(1.,.0,d);if(vS>5.)a=pow(max(0.,1.-d),2.5)+smoothstep(.09,.0,abs(vU.x))*smoothstep(1.,.0,abs(vU.y))*.6+smoothstep(.09,.0,abs(vU.y))*smoothstep(1.,.0,abs(vU.x))*.6;gl_FragColor=vec4(vC.rgb,vC.a*a);if(gl_FragColor.a<.004)discard;}` })); this.m.frustumCulled = false; this.m.renderOrder = 20; this.m.raycast = () => { }; scene.add(this.m);
   }
   add(o) { if (this.l.length >= this.max) this.l.shift(); this.l.push(o); }
   tick(dt, cam) {
@@ -79,7 +109,7 @@ const FIRE0 = [3.6, 1.7, .5], FIRE1 = [1.6, .16, .02];
 class FX {
   constructor(scene) { this.add = new Particles(scene, true, 1500); this.add.sort = false; this.mix = new Particles(scene, false, 1200); }
   emit(kind, p, rate, dt, e) {
-    e.acc = (e.acc || 0) + dt * rate * ({ fire: 34, smoke: 9, sparkle: 14, fireflies: 5, snow: 60, water: 90, dust: 14 }[kind] || 10); let n = Math.min(12, Math.floor(e.acc)); e.acc -= Math.floor(e.acc); while (n-- > 0) this.one(kind, p);
+    e.acc = (e.acc || 0) + dt * rate * ({ fire: 34, smoke: 9, sparkle: 14, fireflies: 5, snow: 60, water: 90, dust: 14, rain: 260, bubbles: 9, leaves: 9, steam: 16, confetti: 26, magic: 20, embers: 18 }[kind] || 10); let n = Math.min(kind === 'rain' ? 30 : 12, Math.floor(e.acc)); e.acc -= Math.floor(e.acc); while (n-- > 0) this.one(kind, p);
   }
   one(kind, p) {
     const b = { a: 0, r: rr(0, 6.28), vr: rr(-1, 1), vx: 0, vy: 0, vz: 0, x: p.x, y: p.y, z: p.z, al: 1, sh: 1 };
@@ -89,7 +119,16 @@ class FX {
     else if (kind === 'fireflies') this.add.add({ ...b, x: p.x + rr(-5, 5), y: p.y + rr(.2, 2.4), z: p.z + rr(-5, 5), vx: rr(-.4, .4), vy: rr(-.12, .2), vz: rr(-.4, .4), life: rr(2.5, 5), s0: .07, s1: .05, c0: [2.2, 3, .6], c1: [1.8, 2.2, .3], fin: 2 });
     else if (kind === 'snow') this.mix.add({ ...b, x: p.x + rr(-16, 16), y: p.y + rr(8, 11), z: p.z + rr(-16, 16), vx: rr(-.6, .2), vy: rr(-1.7, -1), vz: rr(-.4, .4), life: 7, s0: .045, s1: .045, c0: [1.4, 1.45, 1.55], c1: [1.4, 1.45, 1.55], al: .9, fade: .3 });
     else if (kind === 'water') { const a = rr(0, 6.28), v = rr(.5, 1.1); this.mix.add({ ...b, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: rr(5, 6.4), g: 9.8, life: rr(1, 1.35), s0: .05, s1: .11, c0: [.85, .95, 1], c1: [.7, .85, .92], al: .6 }); }
-    else if (kind === 'dust') this.mix.add({ ...b, x: p.x + rr(-.2, .2), z: p.z + rr(-.2, .2), vx: rr(-.6, .6), vy: rr(.3, 1), vz: rr(-.6, .6), drag: 1.5, life: rr(.6, 1.2), s0: .18, s1: .85, c0: [.62, .53, .42], c1: [.7, .62, .52], al: .32, sh: -R() - .1 });
+    else if (kind !== 'dust') this.one2(kind, p, b); else this.mix.add({ ...b, x: p.x + rr(-.2, .2), z: p.z + rr(-.2, .2), vx: rr(-.6, .6), vy: rr(.3, 1), vz: rr(-.6, .6), drag: 1.5, life: rr(.6, 1.2), s0: .18, s1: .85, c0: [.62, .53, .42], c1: [.7, .62, .52], al: .32, sh: -R() - .1 });
+  }
+  one2(kind, p, b) {
+    if (kind === 'rain') this.mix.add({ ...b, r: 0, vr: 0, x: p.x + rr(-15, 15), y: p.y + rr(9, 13), z: p.z + rr(-15, 15), vy: rr(-24, -19), vx: -1.4, life: .62, s0: .42, s1: .42, c0: [.62, .74, .9], c1: [.62, .74, .9], al: .5, sh: 3, fade: .1 });
+    else if (kind === 'bubbles') this.add.add({ ...b, x: p.x + rr(-.35, .35), z: p.z + rr(-.35, .35), vy: rr(.5, 1.1), vx: rr(-.15, .15), vz: rr(-.15, .15), life: rr(1, 2.2), s0: .05, s1: .12, c0: [.5, 1.3, .8], c1: [.4, .9, 1.1], al: .7 });
+    else if (kind === 'leaves') this.mix.add({ ...b, x: p.x + rr(-9, 9), y: p.y + rr(4, 7), z: p.z + rr(-9, 9), vr: rr(-3, 3), vx: rr(-.9, .3), vy: rr(-1.1, -.6), vz: rr(-.5, .5), life: rr(5, 7), s0: .1, s1: .1, c0: [.85, rr(.25, .55), .08], c1: [.7, .3, .06], al: 1, fade: .3, sh: 4 });
+    else if (kind === 'steam') this.mix.add({ ...b, vy: rr(2.4, 3.6), vx: rr(-.3, .3), vz: rr(-.3, .3), drag: .8, life: rr(.8, 1.5), s0: .14, s1: 1, c0: [.92, .94, .96], c1: [1, 1, 1], al: .32, sh: -R() - .1 });
+    else if (kind === 'confetti') { const c = [[1, .25, .4], [1, .75, .1], [.2, .6, 1], [.35, .9, .35], [.7, .35, 1]][R() * 5 | 0]; this.mix.add({ ...b, vr: rr(-9, 9), vx: rr(-2.6, 2.6), vy: rr(5, 9), vz: rr(-2.6, 2.6), g: 7, drag: 1.1, life: rr(1.6, 2.8), s0: .09, s1: .09, c0: c, c1: c, al: 1, fade: .3, sh: 4 }); }
+    else if (kind === 'magic') { const a = rr(0, 6.28), d = rr(.4, 1.1); this.add.add({ ...b, x: p.x + Math.cos(a) * d, z: p.z + Math.sin(a) * d, vx: -Math.sin(a) * 1.1, vz: Math.cos(a) * 1.1, vy: rr(.5, 1.5), life: rr(.8, 1.7), s0: .1, s1: .01, c0: [1.8, .8, 3], c1: [.6, .8, 3], sh: 9, r: 0, vr: 0 }); }
+    else if (kind === 'embers') this.add.add({ ...b, x: p.x + rr(-6, 6), y: p.y + rr(0, 2), z: p.z + rr(-6, 6), vx: rr(-.4, .6), vy: rr(.5, 1.6), vz: rr(-.4, .4), life: rr(1.6, 3.4), s0: .045, s1: .01, c0: [4, 1.5, .3], c1: [2.4, .3, .05] });
   }
   burst(p, o = {}) { const c = rgb(o.color || '#ffd35a'), k = o.glow === undefined ? 3 : o.glow, S = k ? this.add : this.mix; for (let i = 0; i < (o.n || 16); i++) { const a = rr(0, 6.28), v = rr(.4, 1) * (o.v || 4), u = rr(-.2, 1); S.add({ a: 0, r: 0, x: p.x, y: p.y, z: p.z, vx: Math.cos(a) * v * Math.sqrt(1 - u * u * .8), vz: Math.sin(a) * v * Math.sqrt(1 - u * u * .8), vy: u * v + (o.up || 1), g: o.g === undefined ? 7 : o.g, drag: 1.2, life: rr(.35, .9) * (o.life || 1), s0: (o.s || .1) * rr(.6, 1.2), s1: .01, c0: c.map(x => x * (k || 1) + (k ? .3 : 0)), c1: c.map(x => x * (k || 1) * .6), al: 1, sh: o.star ? 9 : 1, fin: 30 }); } }
   puff(p, n = 6, s = 1) { for (let i = 0; i < n; i++) { this.one('dust', p); const q = this.mix.l[this.mix.l.length - 1]; q.s0 *= s; q.s1 *= s; } }
@@ -100,8 +139,8 @@ G.FX = FX;
 
 /* ---------------- world */
 G.newProject = (name = 'New game') => ({ v: 1, id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), name, credit: 'Produced by Jack Orville Rose Jr.',
-  world: { sky: 'clear', hour: 10.2, sunAngle: 0, cloud: .42, haze: .3, fog: .3, sun: 1, ambient: 1, tint: '#ffffff', look: 'vivid', exposure: 1, bloom: .3, size: 200, water: false, waterY: -1, waterColor: '#39b0a6', grass: 1, grassTip: '#a9bf4e', grassBase: '#4e7a1f', wind: 1, dayLength: 0 },
-  game: { title: name, camera: 'follow', dist: 7, height: 2.2, fov: 55, timeLimit: 0, laps: 3, lives: 3, accent: '#f0b429', intro: '', hudScore: true, hudTimer: true, hudHealth: true, hudMap: false },
+  world: { sky: 'clear', hour: 10.2, sunAngle: 0, cloud: .42, haze: .3, fog: .3, sun: 1, ambient: 1, tint: '#ffffff', look: 'vivid', exposure: 1, bloom: .3, size: 200, water: false, waterY: -1, waterColor: '#39b0a6', grass: 1, grassTip: '#a9bf4e', grassBase: '#4e7a1f', wind: 1, dayLength: 0, weather: 'none' },
+  game: { title: name, camera: 'follow', dist: 7, height: 2.2, fov: 55, timeLimit: 0, laps: 3, lives: 3, accent: '#f0b429', intro: '', hudScore: true, hudTimer: true, hudHealth: true, hudMap: false, music: 'none', difficulty: 'normal' },
   terrain: { h: '', p: '' }, roads: [], objects: [], rules: [] });
 /* heights as 16-bit, paint as bytes, both base64 */
 const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s); }, un64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
@@ -109,6 +148,10 @@ const rle = u8 => { const o = []; for (let i = 0; i < u8.length;) { let n = 1; w
 G.packTerrain = t => { let flat = true; const n = t.h0.length, lo = new Uint8Array(n), hi = new Uint8Array(n); let pv = 0; for (let i = 0; i < n; i++) { const v = Math.round(clamp(t.h0[i], -160, 160) * 200); if (v) flat = false; const d = v - pv; pv = v; const u = d & 0xffff; lo[i] = u & 255; hi[i] = u >> 8; } const pl = new Uint8Array(n * 4); let any = false; for (let l = 0; l < 4; l++) for (let i = 0; i < n; i++) { const v = t.p[i * 4 + l]; if (v) any = true; pl[l * n + i] = v; } return { h: flat ? '' : b64(rle(hi)) + '.' + b64(lo), p: any ? b64(rle(pl)) : '' }; };
 G.unpackTerrain = (d, t) => { const n = t.h0.length; t.h0.fill(0); t.p.fill(0); if (d && d.h) { const [a, b] = d.h.split('.'), hi = unrle(un64(a), n), lo = un64(b); let pv = 0; for (let i = 0; i < n; i++) { let v = hi[i] << 8 | lo[i]; if (v > 32767) v -= 65536; pv += v; t.h0[i] = pv / 200; } } if (d && d.p) { const p = unrle(un64(d.p), n * 4); for (let l = 0; l < 4; l++) for (let i = 0; i < n; i++) t.p[i * 4 + l] = p[l * n + i]; } };
 
+/* a game can hold several levels. The open one lives in the project itself, the rest wait in p.levels */
+const LV = ['world', 'terrain', 'roads', 'objects', 'rules', 'view', 'cam']; G.LEVEL_KEYS = LV;
+G.levelCount = p => p.levels ? p.levels.length : 1;
+G.pickLevel = (p, i) => { if (!p.levels || i === (p.at || 0)) return p; const l = p.levels[i], q = { ...p, at: i }; for (const k of LV) if (l[k] !== undefined) q[k] = l[k]; q.game = { ...p.game, ...(l.cam || {}) }; return q; };
 class World {
   constructor(screen, o = {}) {
     this.screen = screen; this.r = screen.r; this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(55, 1.7, .1, 1600); this.scene.fog = new T.FogExp2('#fff', .002); this.tex = new G.TexLib(this.r, o.tex || 1024); this.mats = new G.MatLib(this.tex); this.objs = new Map(); this.roads = []; this.roadM = new T.Group(); this.scene.add(this.roadM); this.waterY = -999; this.editor = !!o.editor; this.root = new T.Group(); this.scene.add(this.root);
@@ -116,7 +159,7 @@ class World {
   }
   load(p) { this.proj = p; for (const id of [...this.objs.keys()]) this.remove(id); this.fx.clear(); G.unpackTerrain(p.terrain, this.terrain); this.applyWorld(true); for (const o of p.objects) this.add(o); this.setRoads(p.roads); }
   applyWorld(first) {
-    const w = this.proj.world; this.sky.set(w); this.waterY = w.water ? w.waterY : -999; this.water.set(w.water, w.waterY, w.waterColor, w.size); const r = this.r; r.toneMapping = { vivid: T.ACESFilmicToneMapping, soft: T.AgXToneMapping, neutral: T.NeutralToneMapping }[w.look] || T.ACESFilmicToneMapping; r.toneMappingExposure = w.exposure * (w.look === 'soft' ? 1.35 : 1); this.screen.bloom = w.bloom; this.mats.wind.value = w.wind; const g = this.grass; g.u.tS.value = w.size; g.u.uB.value.set(w.grassTip); g.u.uA.value.set(w.grassBase); g.u.uH.value = .42 * Math.min(1.6, w.grass || 0); const n = w.grass > 0 ? this.q.grass : 0; if (n !== g.count) g.build(n, n > 40000 ? 46 : 32); this.sky.setShadow(this.q.shadow, this.q.ext * (w.size > 300 ? 1.6 : 1));
+    const w = this.proj.world; this.sky.set(w); this.terrain.LT.forEach((c, i) => c.set(w.land && w.land[i] || '#ffffff')); this.waterY = w.water ? w.waterY : -999; this.water.set(w.water, w.waterY, w.waterColor, w.size); const r = this.r; r.toneMapping = { vivid: T.ACESFilmicToneMapping, soft: T.AgXToneMapping, neutral: T.NeutralToneMapping }[w.look] || T.ACESFilmicToneMapping; r.toneMappingExposure = w.exposure * (w.look === 'soft' ? 1.35 : 1); this.screen.bloom = w.bloom; this.mats.wind.value = w.wind; const g = this.grass; g.u.tS.value = w.size; g.u.uB.value.set(w.grassTip); g.u.uA.value.set(w.grassBase); g.u.uH.value = .42 * Math.min(1.6, w.grass || 0); const n = w.grass > 0 ? this.q.grass : 0; if (n !== g.count) g.build(n, n > 40000 ? 46 : 32); this.sky.setShadow(this.q.shadow, this.q.ext * (w.size > 300 ? 1.6 : 1));
     if (!first && this.terrain.mesh) this.terrain.build(w.size);
   }
   setRoads(rs) { for (const m of [...this.roadM.children]) { m.geometry.dispose(); m.material.dispose(); this.roadM.remove(m); } this.roads = rs.filter(r => r.pts.length > 1).map(r => new G.Road(this, r)); for (const r of this.roads) this.roadM.add(r.build()); this.terrain.build(this.proj.world.size); }
@@ -146,6 +189,7 @@ class World {
     this.time += dt; this.mats.time.value = this.time; this.sky.u.uT.value = this.time; this.grass.u.uC.value.copy(focus); this.sky.follow(focus);
     if ((this.lt = (this.lt || 0) - dt) <= 0) { this.lt = .25; const c = this.cam.position, far = this.q.lod || 42; for (const e of this.objs.values()) if (e.lod >= 0) { const d = Math.hypot(e.g.position.x - c.x, e.g.position.y - c.y, e.g.position.z - c.z) / e.o.s[1], l = d > far + (e.lod ? -3 : 3) ? 1 : 0; if (l !== e.lod) { e.lod = l; e.nodes.Body.geometry = G.geo(e.asset.id, l).nodes[0].geo; } } }
     for (const e of this.objs.values()) { if (e.asset.spinNode) { const [n, ax, sp] = e.asset.spinNode; e.nodes[n].rotation[ax] += sp * D2R * dt; } if (e.light && e.lb.flicker) e.light.intensity = e.lb.power * 3 * (.8 + .25 * Math.sin(this.time * 11 + e.o.p[0]) * Math.sin(this.time * 7.3) + .12 * Math.sin(this.time * 23)); if (e.em.length && e.g.visible && e.g.position.distanceToSquared(focus) < 6400) for (const m of e.em) this.fx.emit(m.kind, { x: e.g.position.x, y: e.g.position.y + m.y * e.o.s[1], z: e.g.position.z }, m.rate, dt, m); }
+    const we = this.proj.world.weather; if (we && we !== 'none') this.fx.emit({ rain: 'rain', storm: 'rain', snow: 'snow', blizzard: 'snow', leaves: 'leaves', embers: 'embers' }[we], focus, { storm: 1.6, blizzard: 2.4 }[we] || 1, dt, this.wx || (this.wx = {}));
     this.fx.tick(dt, this.cam);
   }
   dispose() { for (const id of [...this.objs.keys()]) this.remove(id); }
