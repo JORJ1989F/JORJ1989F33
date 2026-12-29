@@ -1,4 +1,4 @@
-# Green Hill Beta 0.11: notes
+# Green Hill Beta 0.12: notes
 
 Produced by Jack Orville Rose Jr
 
@@ -121,3 +121,9 @@ The frame rate on a real graphics card. Everything else in the 0.10 list.
 
 ### Fixed on December 29: the story film's place shots
 - 0.10 broke the camera in the 33 shots of "See the story" that look at a place (the truck, the road, Harrow, the Hollow and others): the picture stayed wherever the last shot left it. The change that made sizes follow the play window had also renamed one camera value in `demo.js`. It is put back, and `demo.js` now differs from the 0.9 file only in its sizes.
+
+## 0.12, December 29, 2026: a bigger starting window
+
+- The game now starts in a window 42% of the screen's width and height, up from a third: about 60% more area. A browser that was on one third moves to the new size once. Settings still has one third, half, two thirds and fill the browser.
+- It costs nothing to draw. At 4K the picture is 3840 pixels wide whatever the window's size. Timed at 1080p on the test computer, both sizes took about 3 seconds a frame (no graphics card).
+- Checked: title, 22 menus and play in the new window on 1920 by 1080 and 2560 by 1440 screens, with nothing out of reach. Not checked: the frame rate on a real graphics card.
