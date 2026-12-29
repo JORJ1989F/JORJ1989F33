@@ -18,4 +18,10 @@ This is the home of Green Hill Beta from version 0.11 on. It was copied from [JO
 
 The game's folder has a `LICENSES.txt` for the pictures, models, letters and code it uses, and `REMASTER.md` with notes on how it was made.
 
+## Also here: 4K Game Dev Studio 3D
+
+A 3D game maker that runs in the browser, in `games/game-dev-studio-4k/`. It is separate from Green Hill Beta and shares nothing with it.
+
+Open it at https://jorj1989f.github.io/JORJ1989F33/games/game-dev-studio-4k/
+
 Produced by Jack Orville Rose Jr
