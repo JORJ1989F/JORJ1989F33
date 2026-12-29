@@ -1,0 +1,123 @@
+# Green Hill Beta 0.11: notes
+
+Produced by Jack Orville Rose Jr
+
+Started from Green Hill 5.1 (`JORJ1989F11/games/lodgepole`) and kept level with it up to 6.0, the full year. The original is never changed. This version has its own folder and its own save names (`lodgepole-beta.v1`, `lodgepole-beta.set`).
+
+## What is new
+- Water: waves that follow the wind on the lakes, creeks in three sizes of ripple, foam only where water is fast (`world.js`)
+- Ground: stones and soil with relief on High and Ultra (`world.js`)
+- Forest floor: ferns, moss, leaves, needles, clover, sedge, dropped branches, dry stalks in snow (`under.js`)
+- Trees: roots, dead lower limbs, fuller crowns, lichen and moss on bark (`flora.js`)
+- Surfaces: worn edges, rain streaks, dust, mud, moss, rust, weave; boards with real edges (`detail.js`)
+- Shadows that are sharp at the foot and softer farther off (`engine.js`)
+- Things people left behind in all 44 places. Nothing there blocks the way or can be picked up (`dress.js`)
+- Coats on the animals, light through the skin of the hill people (`animals.js`, `folk.js`)
+- `quality.js` says what each level turns on
+
+## Second pass: realism
+- Rock breaks along flat faces, with cracks, lichen and a wet foot by the water (`flora.js`)
+- Falling water in threads, glass at the lip, white lower down (`cascade.js`)
+- Light that comes off the ground and onto walls and animals, on High and Ultra (`light.js`)
+- Creeks and lakes clearer and calmer, green water where it was too blue (`world.js`)
+- Faded, rusted paint and dirty glass on cars and the bus (`detail.js`)
+- Natural grass, needles, earth and low sun; clouds with clean edges (`climate.js`, `gfx.js`)
+
+## The demo
+- `demo.js`: "Watch the demo" on the title screen, or add `?demo` to the address. About fifteen minutes, twelve parts, spoken by the browser's own voice with captions. The game plays itself; nothing is recorded, and it cannot touch a saved game
+
+## Starting up
+- `warm.js`: each graphics program is built once instead of twice, what the title screen needs comes first, and the bar counts them
+- A start that does not finish makes the next one begin a detail level lower. Picking a level in Settings clears that
+- The level picked now also decides which shaders are made, so Low and Medium are lighter than before
+
+## Fixed here, still in the original
+- `main.js`: the sky was made after the programs that depend on it, so every program was built twice and the page froze while it happened.
+- `main.js`: when a browser will not capture the mouse, `G.edge` was used both for the pointer's place and for how sharp a tool is. That stopped the game (the same crash was seen when testing the original 6.0). The pointer's place is now `G.rimXY`.
+
+## Checked
+On a computer with no graphics card, by script, at the Low level: a new full-year game, walking, twelve menus, save and continue, all 44 places, 24 kinds of season and weather, and the cave (in with a light, walk, out again). No errors and no missing files, and the original's save was left alone. High was looked at in pictures.
+
+## Not done
+Graphics chooser, new menus, the long settings lists, controller remapping, new touch layout, soundtrack. The game was not played from start to credits, and frame rate was not measured.
+
+
+## Added on the evening of December 26, 2026
+
+- **The demo** plays straight through with nothing to press, keeps real time on a slow computer and never waits for a voice (`js/demo.js`).
+- **See the story** (`js/tell.js`): the whole story from the washout to the green hill, about 50 minutes, with every memory, every tape, the radio, the Hollow, the mare on the ice and all the endings. `?story=4k` opens it at Ultra detail and 3840 by 2160 without changing saved settings.
+- **Animals** (`js/wildlife.js`): moose, caribou, red squirrel, chipmunk, deer mouse, packrat, hedgehog, possum, porcupine, otter, marten, marmot, and a sick raccoon, hare and dog whose bites turn to fever if they are not dressed inside a day. Snares and deadfalls take the small ones, and bait helps.
+- **Snakes, lizards, fish, hornets**: ten more snakes (two of them venomous), five lizards, ten more fish, bald-faced hornets.
+- **Weather with a plan** (`js/plan.js`): a pressure wave decides the weather for the whole year from one number per game. The barometer reads the wave, the thermometer reads the air, and the **almanac** (`js/almanac.js`) reads the plan: checked over 200 days, all 4,800 hours matched.
+- **Big snows** (`js/snowin.js`): up to three a winter. Snow loads the roof in four parts, drifts against the door, and can bring the roof in. Shovel it off.
+- **The thing that follows you at night** (`js/stalker.js`): heard, never seen, only its shadow. It never touches you. It can be switched off in Settings.
+
+
+## 0.10, December 28, 2026: steadier, quicker to start, and a facelift
+
+### The play window
+- The game, the title and every menu now sit inside one box. It starts at **one third of the screen**, set to **4K**, with **effects off**. A small window drawn at 4K is the sharpest picture for the least work.
+- Settings has **Play window**: one third, half, two thirds, or fill the browser. A click on the dark mat round the window fills the browser. Full screen always fills the screen. On a phone or tablet the window always fills the screen.
+- Everything is measured from the box, not the browser window (`cqw`, `cqh`, `@container box` in `index.html`; `boxW`, `boxH` in `main.js` and `demo.js`). The script at the top of `index.html` owns the box.
+- These starting settings are applied once to a browser that had older settings. After that, whatever is picked in Settings stays.
+
+### Effects off
+- A new detail level below Low (`engine.js`, `quality.js`, `gfx.js`): no glow, sun rays, film grain, dark corners or local contrast, and the shared "stand out" outlines are off. Exposure, colour and sharpening stay, because the picture needs them. Low, Medium, High and Ultra are as they were.
+
+### Starting up
+- The shape of the ground is worked out once and kept in the browser (`keep.js`, `world.js`). 400 spots are checked against the code on every start; one wrong and it is worked out again.
+- Looking up a place by name was a search through a list, done millions of times while the ground was shaped. It is a direct lookup now (`sites.js`).
+- On the test computer (no graphics card) a first start is about the same as before, 22 to 26 seconds, and a second start takes about 17. A computer with a graphics card will differ.
+
+### Steadier
+- **Saves.** The save before the current one is kept as a spare every few minutes. A save that does not read back whole is never offered: the spare is used, and if neither opens, the save is set aside (`lodgepole-beta.v1.bad`), not deleted, and the title screen says so. Before, a damaged save left Continue doing nothing.
+- A game with a broken position, health or clock is not written over a good save. If storage is full, the spare is given up so the save itself fits.
+- **Frames.** One frame that fails is logged and skipped. If frames keep failing for three seconds, saving stops, the player is told and offered a reload. Saving comes back only after the game has run clean again.
+- **Settings.** A setting saved with a wrong value goes back to its usual value instead of stopping the start.
+- **Graphics card lost.** The message has a Reload button, and the page reloads itself if the card comes back.
+- A start that fails shows a Reload button.
+
+### Facelift
+- One idea on every screen: the **trail blaze**, the block of paint on a tree that says "this way". It marks the menu item you are on, the open tab, the selected choice, the loading bar, notes from the game and key prompts.
+- Square-cornered cards with a thin outline, a quieter Close button, outlined second buttons, numbers that do not jiggle, thin scroll bars.
+- In a small window everything is a size down and the title menu goes to two columns, so nothing is cut off at 640 by 360. The health bars step out of the way while a menu is open.
+- No feature, shortcut or saved game was removed.
+
+### Checked
+By script, on a computer with no graphics card: a first start with no settings on a 1920 by 1080 screen (window 640 by 360, 3840 by 2160 set, effects off); title, Settings, Controls, About, New game and 18 in-game menus at 640 by 360 with nothing out of reach; walking; save and continue; four restarts with nothing piling up; free roam in four seasons and five kinds of weather; the demo starting; all four window sizes; a mouse click landing on the right button in the offset window; six kinds of damaged save; a full storage; a fault in every frame; a lost graphics card.
+
+### Not checked
+Frame rate on a real graphics card, and whether 4K in a small window is smooth on it. Mouse capture and full screen in a real browser. Firefox and Safari. A controller. Phones. Sound. A long play session. The story film.
+
+
+## 0.11, December 29, 2026: a second pass on the look
+
+### The picture with effects off
+- "Effects off" now shows more of the scene itself: about half as much grass again, fuller trees at a distance, thicker fur on the animals, and shadows with finer detail and soft edges (`engine.js`, `quality.js`). Nothing is laid over the picture; glow, rays, grain and the rest stay off.
+- Flowers and ground cover stay at Low's amount, and the shadow map stays at 2000 so it is redrawn every other frame. A frame is about 4.8 million triangles and 420 draw calls, against 4.95 million and 472 in 0.10.
+
+### Screens
+- The cabin at first light (`art/load.jpg`, a picture taken from the game at High) sits behind the loading screen. The same picture, out of focus and dark, fills the screen round the small play window in place of flat black.
+- Health, warmth and the other bars, the clock and the compass have a dark edge so they read over snow and bright sky.
+- The Body screen has thicker bars with larger numbers; a low bar turns its label and number red as well as the bar.
+- Journal and calendar pages have a little light at the top and shade at the bottom instead of one flat colour.
+- Buttons that cannot be used yet are an outline, not a grey block.
+- Cards leave room at the bottom for the credit line, which was covering the last row.
+
+### Speed test
+Done by counting what a frame draws and by timing the code, because the test computer has no graphics card and cannot give a true frame rate.
+- **Where a frame goes.** The game's own code takes about 4 milliseconds a frame; the rest is the graphics card. Of 4.8 million triangles, plants are about half (grass, flowers, ground cover, undergrowth), trees 0.8 million, shadows 0.5 million, the land 0.4 million.
+- **A first pass at a fuller scene cost 54% more triangles** (7.6 million). It was cut back to the mix above, which is lighter than 0.10.
+- **Behind a menu** the game is stopped, so the world is now drawn 30 times a second instead of every frame (`main.js`). The menu itself is not slowed.
+- **Leaks.** Two laps round six places far apart, opening four menus at each: memory held at 776 to 779 MB, objects in the scene at about 2,700, page elements at 233. Shapes kept by the graphics card rose from 911 to about 1,900 on the first lap and stopped rising on the second, so that is a store that fills, not a leak.
+- **Loops.** One frame loop, no timers of its own. Two shared timers (picture grading every 1.5 seconds, controller rumble) both stand down when not needed.
+- **Found and left alone.** The game holds about 780 MB of memory on any setting. That is too much for many phones and is the next thing worth doing. The first time new things come into view there is a pause while their shaders are built; the game already builds the rest two seconds after play starts.
+
+### Checked
+Start, title, 22 menus at 640 by 360 with nothing out of reach, walking and sprinting, save and continue. The loading screen and the mat on a 1920 by 1080 screen. A click on the mat. The leak run above.
+
+### Not checked
+The frame rate on a real graphics card. Everything else in the 0.10 list.
+
+### Fixed on December 29: the story film's place shots
+- 0.10 broke the camera in the 33 shots of "See the story" that look at a place (the truck, the road, Harrow, the Hollow and others): the picture stayed wherever the last shot left it. The change that made sizes follow the play window had also renamed one camera value in `demo.js`. It is put back, and `demo.js` now differs from the 0.9 file only in its sizes.
