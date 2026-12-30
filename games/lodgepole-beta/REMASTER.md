@@ -24,7 +24,7 @@ Started from Green Hill 5.1 (`JORJ1989F11/games/lodgepole`) and kept level with 
 - Natural grass, needles, earth and low sun; clouds with clean edges (`climate.js`, `gfx.js`)
 
 ## The demo
-- `demo.js`: "Watch the demo" on the title screen, or add `?demo` to the address. About fifteen minutes, twelve parts, spoken by the browser's own voice with captions. The game plays itself; nothing is recorded, and it cannot touch a saved game
+- `demo.js`: "Watch the demo" on the title screen, or add `?demo` to the address. About fifteen minutes, twelve parts, spoken by the narrator with captions. The game plays itself; nothing is recorded, and it cannot touch a saved game
 
 ## Starting up
 - `warm.js`: each graphics program is built once instead of twice, what the title screen needs comes first, and the bar counts them
@@ -181,3 +181,10 @@ A long play session by a person, how hard the nights feel, sound, a controller, 
 - Rain: finer, more of it, with splashes on the ground and rings in the puddles (`fx.js`, `world.js`)
 - Snow and rain skies are grey and not brown, with no sun showing through; a snowy day is bright
 - Clouds: a sharper map for the same work each frame, and frayed edges (`gfx.js`)
+
+## 0.18: the narrator's voice
+- The story has a proper narrator. The film, the tour, the opening, and the cards, papers, signs, tapes, radio and memories are read by a recorded voice: about 1,250 lines in `voice/clips/` (Supertonic 3, voice 9; Wren is voice 2, the man on the radio voice 8)
+- `speak.js` finds the recording for a line by its words, so a line that is changed needs recording again. A line with no recording stays silent on a card, and in the film falls back to the browser's voice
+- Settings: "Read the story aloud" (on), and "Speak lines that aren't recorded" (off), which loads the whole speech model once and speaks them live in a worker (`voice/worker.js`, ONNX Runtime Web)
+- Radio voices sound like a radio. Closing a card stops the voice
+- Needles cost half as many lookups, so close forest draws as fast as in 0.13

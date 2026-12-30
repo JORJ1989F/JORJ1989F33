@@ -31,3 +31,13 @@ Kalam, SIL Open Font License 1.1, in fonts/LICENSE-Kalam.txt.
 
 Hands, arms, legs and the hill people
 Shaped and posed from the MakeHuman base mesh and shape targets (makehumancommunity.org), released under CC0 1.0 (public domain).
+
+======================================================================
+THE NARRATOR'S VOICE (voice/)
+The recordings in voice/clips/ were made for this game with Supertonic 3, a speech
+model by Supertone Inc. The same model is in voice/model/ and can speak inside the
+game. Its sample code is under the MIT License and the model is under the OpenRAIL-M
+licence, which limits harmful uses. The voices are not of anybody.
+https://github.com/supertone-inc/supertonic
+voice/ort*: ONNX Runtime Web, Copyright Microsoft Corporation, MIT License.
+https://github.com/microsoft/onnxruntime

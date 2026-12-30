@@ -12,7 +12,7 @@ export class Speaker {
   constructor(snd) { this.snd = snd; this.buf = new Map(); this.ix = null; this.st = 'idle'; this.wait = new Map(); this.id = 0; this.now = null; }
   // the clips that came with the game
   async index() { return this.ix ||= fetch(new URL('../voice/clips.json', import.meta.url)).then(r => r.ok ? r.json() : []).then(L => new Set(L)).catch(() => new Set()); }
-  get live() { return this.st !== 'dead' && !window.noVoice && typeof Worker === 'function' && !(matchMedia('(pointer:coarse)').matches || navigator.deviceMemory < 4); }
+  get live() { return this.allow && this.st !== 'dead' && !window.noVoice && typeof Worker === 'function' && !(matchMedia('(pointer:coarse)').matches || navigator.deviceMemory < 4); }
   wake() { if (this.w || !this.live) return; try { const w = this.w = new Worker(new URL('../voice/worker.js', import.meta.url), { type: 'module' }); this.st = 'loading'; w.onmessage = e => { const m = e.data; if (m.k === 'ready') this.st = 'ready'; if (m.k === 'wav' || m.k === 'err') { const f = this.wait.get(m.id); this.wait.delete(m.id); if (m.k === 'err') console.warn('voice', m.e); f?.(m.w || null); if (m.k === 'err' && this.st !== 'ready') this.kill(); } }; w.onerror = () => this.kill(); w.postMessage({ k: 'load' }); } catch (e) { this.st = 'dead'; } }
   kill() { this.st = 'dead'; this.w?.terminate(); this.w = null; for (const f of this.wait.values()) f(null); this.wait.clear(); }
   // the sound of one line: from the clips if it is there, made here if not
