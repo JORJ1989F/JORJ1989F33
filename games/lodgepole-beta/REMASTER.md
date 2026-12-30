@@ -188,3 +188,7 @@ A long play session by a person, how hard the nights feel, sound, a controller, 
 - Settings: "Read the story aloud" (on), and "Speak lines that aren't recorded" (off), which loads the whole speech model once and speaks them live in a worker (`voice/worker.js`, ONNX Runtime Web)
 - Radio voices sound like a radio. Closing a card stops the voice
 - Needles cost half as many lookups, so close forest draws as fast as in 0.13
+
+## 0.19: realism, pass 5 of 6: people and animals
+- Hill people wear hide shirts and leggings with seams, folds, grime and worn hems, in place of cloth full of hard-edged holes (`folk.js`)
+- Fur is finer, with locks and soft shading, and no longer sparkles like static at a few steps away; the same for every animal in the woods (`animals.js`)
