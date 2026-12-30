@@ -1,47 +1,52 @@
 // Written for this game. The narrator is invented and never named.
-export const INTRO = ['The truck made it as far as the washout. After that it was on foot, and it was mostly at night.', 'It is government land. Nobody gave you leave to build here, so you built small. Ten feet by ten. No road, no light you can see from the ridge.', 'That was a few years back. The bills quit coming because they could not find you. So did everything else.', 'Now there is the cabin, and the lake, and a black and white dog named Tick who thinks this was all his idea.'];
-export const HUNTER = { title: 'A coffee can on the chopping block', body: 'Inside: a roll of bandage, some shotgun-shell matches, coffee, and a small video camera wrapped in a clean sock. There is a note.\n\n“Cut your trail looking for an elk I hit. Did not mean to find you. I will not tell anybody.\n\nA friend of mine makes films. He says if a man lived out here alone he would want to hear about it from the man. Just talk to it. It does not talk back.\n\nThat is a fine dog, in the picture by your door.”' };
+export const INTRO = ['The truck quit at the washout, so you left it there. It took nine trips to carry everything in, and you did most of them at night.', 'You’d picked the spot off a county map with a coffee ring on it. Forest Service land, or BLM, you never did work out which. Ten feet by ten was what you figured you could heat.', 'That was four years ago in May. Nobody’s come. A plane goes over some Thursdays.', 'The dog’s name is Tick. He’s asleep on your good jacket.'];
+export const HUNTER = { title: 'A coffee can on the chopping block', body: 'There’s a roll of bandage in it, matches, some coffee twisted up in foil, and a little video camera wrapped in a clean sock. The note is printed in ballpoint, all capitals, very neat.\n\n“CUT YOUR TRAIL LOOKING FOR AN ELK I HIT. DIDN’T MEAN TO FIND YOU. WON’T TELL ANYBODY.\n\nGOT A BUDDY THAT MAKES FILMS. HE’D WANT TO HEAR FROM A MAN LIVING OUT LIKE THIS. JUST SET IT ON THE SHELF AND TALK. BATTERY’S GOOD FOR AGES.\n\nNICE DOG.”' };
 export const DIARY = {
   day: [
-    [['Spring'], 'Snow is pulling back from the south side of everything. You can hear water moving again under the ice. I forget every year that it does that. I forget every year that I made it.'],
-    [['Spring'], 'Found the first green thing by the creek this morning. I ate it. That is about how my springs go.'],
-    [['Summer'], 'Warm enough tonight to leave the door open. You would think a man would be easy in his mind on a night like this. Mostly I sit here and count wood.'],
-    [['Summer'], 'People figure the hard part is winter. Winter you know what to do. It is the long evenings you have to look out for.'],
-    [['Autumn'], 'The aspens went yellow all at once, like somebody told them. I stood there with my bucket like a fool until the water got cold on my hands.'],
-    [['Autumn'], 'Geese going over. They have the right idea. I have two hands, one axe and maybe six weeks.'],
-    [['Winter'], 'It quit snowing around noon and the whole place went quiet. Not peaceful quiet. The kind that leans on you.'],
-    [['Winter'], 'Nineteen below by my best guess. Slept in everything I own. Tick slept on top of that.'],
-    [null, 'I had a whole speech worked out this morning, splitting wood. It was pretty good. Now there is a little red light on and I have got nothing.'],
-    [null, 'Hands are bad today. Cracked right open. I am not complaining, I am just reporting.'],
-    [null, 'I said good morning out loud today and it startled me. Had to think how long it had been.'],
-    [null, 'Work is a mercy. You carry the water and you are just a man carrying water.']],
+    [['Spring'], 'So the snow’s coming off the south side of the roof. It let go around six this morning, the whole sheet of it, and I was standing there with the pee bucket.'],
+    [['Spring'], 'Ate fireweed. It’s all right. It’s like if asparagus had given up.'],
+    [['Spring'], 'There’s a robin that starts at ten to four. I’ve got a wristwatch that doesn’t work and I still know it’s ten to four.'],
+    [['Summer'], 'It’s eleven at night and I can still see my hands. I don’t like it. I get more done in winter, if you count sleeping.'],
+    [['Summer'], 'Left the door open for the air. Then I got up and shut it. Then I got up again and put the chair on it.'],
+    [['Summer'], 'Caught a trout with my shirt today. I’m not going to explain it.'],
+    [['Autumn'], 'The trees over the creek went yellow since yesterday. I stood there with the bucket. I had a whole list for today, too.'],
+    [['Autumn'], 'Forty-one geese. I counted because the first time I got thirty-nine and it bothered me.'],
+    [['Autumn'], 'I need six cords and I’ve got two and a bit. My shoulder’s making a noise like a gate. That’s the news.'],
+    [['Winter'], 'Too cold to stand out there and split, so I’ve been splitting indoors. Don’t do that. I put a groove in the floor you could lose a dime in.'],
+    [['Winter'], 'The nails pop at night. I know it’s the nails. I’ve told myself it’s the nails about four times since supper.'],
+    [null, 'Okay. It’s on. I had something worked out to say while I was cutting wood, and it was pretty good.'],
+    [null, 'My hands are split again. I put bacon fat on them and the dog won’t leave me alone.'],
+    [null, 'I said “excuse me” to a tree today.'],
+    [null, 'Two beans left in the can this morning. I’d have sworn I finished it.'],
+    [null, 'I keep waking up in the night with my boots on. I figure I’m just tired.']],
   tick: [
-    'He heard it before I did, whatever it was. He always does. I have quit arguing with him about it.',
-    'I got him off a fellow who said he was no good for anything. I said well, that makes two of us.',
-    'I talk to him. I know how that sounds. But he looks at you while you do it, which is more than I can say for most.',
-    'If I am honest he is the reason I get up and light the stove. He would not say anything if I did not. He would just look at it, and then at me.',
-    'Chased a rabbit clear around the lake and came back with nothing, happy as a king. There is something in that.',
-    'He got into the jerky. I told him he was fired. He is asleep on my foot right now, so I guess we worked it out.'],
+    'He hears stuff before I do and then he looks at me like I should have a plan.',
+    'A guy at a gas station in Prineville was giving him away. Free dog. He’d written it on a paper plate.',
+    'I talk to him about the wood, mostly. Sometimes the Blazers. He’s got no opinion on the Blazers.',
+    'He took a hare clear around the lake today. He came back without it and slept nine hours.',
+    'He got in the jerky. I yelled. He went and sat by the door with his back to me until I said sorry.',
+    'He’s been scratching at that one ear. I looked and I couldn’t find anything.',
+    'He won’t go under the big pine by himself. He’ll go with me. He just won’t go by himself.'],
   them: [
-    'There are people I should have called. You put it off a week, and then it is a year, and then calling is a bigger thing than not calling.',
-    'I was not easy to live with. I would say that to their faces now. It has taken me about this long to be able to say it to a camera.',
-    'You lose a job and then a house and you think that is the bottom. That is just furniture. It is who quits saying your name.',
-    'I dreamed we were all at a table. Nothing happened in it. Somebody passed the bread. I woke up and could not breathe right for a while.',
-    'I do not want anybody feeling sorry for me. I want somebody to know I was here, is all. That I did it right, some days.',
-    'If you are watching this then I guess it got to you. I kept your picture dry. I want you to know that.'] };
+    'My wife’s name was Carol. It still is. She’s in Tualatin.',
+    'I should’ve called my foster mom back. She left a message about a chair. She wanted to know if I wanted a chair. That was six years ago.',
+    'I worked on the fourth floor for eleven years. If you asked those people about me I think you’d get my parking spot.',
+    'I had a dream we were all eating. Nobody said anything in it. Somebody handed me the bread. I was no good till about noon.',
+    'I don’t need anybody feeling bad. I’d like it if somebody knew I’d put up a building, though. By myself. It’s got a window.',
+    'Hi, Carol. I don’t know who’s got this thing. If it’s a hunter, hi. Tell Carol the dog’s good.'] };
 export const LETTERS = [
-  [1, 'I do not know that I will send this. There is no mailbox for forty miles, so that settles that. I just want to get the words lined up in case I ever need them.'],
-  [3, 'I built the place myself. You would laugh. The door sticks and I have to duck. But it is warm, and I know where every single log came from.'],
-  [6, 'I keep thinking about the last thing I said to you. I had it wrong. I have had a lot of quiet to go over it in, and I had it wrong.'],
-  [9, 'There is a dog now. His name is Tick, because he will not let go of a person. You would like him better than you like me, and I would not blame you.'],
-  [13, 'Winter is coming and I am ready for it, or as ready as you get. If you ever wondered whether I could stick with a thing, I am sticking with this one.'],
-  [17, 'I am still here. That is the letter. I am still here, and I think about you every day, and the ice is going out on the lake.']];
-export const ENDING = ['The road out is clear as far as the washout. There is a mailbox at the county line, if it is still standing.', 'You wrote six letters this year. You could walk them out. It is two days there and two days back, and Tick knows the way home.'];
+  [1, 'Carol, I’m not mailing this so I can say what I like. The mailbox is forty miles and I don’t have a stamp. The dog’s good. I built a house. I know how that sounds, you saw the deck I built.'],
+  [3, 'The door sticks. The stove cost me two dollars a pound and I haven’t regretted one of them. There’s a lake. In the evening it goes pink and I think, well, she’d say something about that, and then I don’t know what you’d say.'],
+  [6, 'You said I was never in the room. I’ve been going over that. I was in the room. I was thinking about how to get out of the room. So I guess you had it right.'],
+  [9, 'Something’s wrong out here and I don’t have anybody to tell, so you’re it. I’m not drinking. I’ve locked the door every night this week and it’s been open every morning.'],
+  [13, 'If you ever get this, there was a file. You asked me once what was in the envelope from the county and I said it was car stuff. It wasn’t car stuff. I didn’t read it either, if that helps.'],
+  [17, 'I’m all right. I think I’m all right. I wanted to put that down in case the next one’s different. Say hi to your mom.']];
+export const ENDING = ['The road’s clear as far as the washout. There’s a mailbox at the county line, or there was.', 'You’ve got six letters. It’s two days down and two days back. You could take them. You don’t have to decide it standing up.'];
 export const CHAPTERS = [
-  { t: 'First things', d: 'Get through today.', g: [['drink', 'Drink clean water'], ['stove', 'Light the stove'], ['pet', 'Say hello to Tick'], ['feed', 'Feed Tick'], ['chop', 'Split firewood at the chopping block']] },
-  { t: 'Stay ahead of it', d: 'You do not get behind out here and then catch up.', g: [['fishd', 'Catch a fish'], ['trapd', 'Trap a hare, or fish in a basket'], ['bow', 'Make a bow and arrows'], ['build', 'Build something out of your notebook'], ['meat', 'Cook something you caught'], ['pile20', 'Stack 20 firewood on the porch'], ['hunter', 'See who has been in the yard']] },
-  { t: 'Before the snow', d: 'Everything you do now, you will be glad of in January.', g: [['camera', 'Talk to the camera'], ['deer', 'Bring down a deer'], ['stew', 'Eat a hot stew or chowder'], ['jerky6', 'Put away 6 dried meat'], ['coat', 'Sew a fur coat'], ['pile50', 'Stack 50 firewood on the porch']] },
-  { t: 'The brutal months', d: 'Keep the stove lit. Keep the dog fed. Keep talking.', g: [['winter', 'See winter come in'], ['midwinter', 'Reach the middle of winter'], ['letters3', 'Write three letters']] },
-  { t: 'Breakup', d: 'Ice does not go out quietly.', g: [['spring', 'See the ice go out'], ['mail', 'Decide about the letters']] }];
-export const DREAD = ['You have not heard a voice today, and you notice.', 'You set out two cups. You put one back.', 'The clock you do not own is very loud.', 'You catch yourself listening for a car.'];
-export const TICKLINES = ['Tick leans his whole weight on your leg.', 'Tick sighs like he has been working all day.', 'Tick puts his nose under your hand until you do it again.', 'Tick thumps his tail on the ground twice. That is all you are getting.', 'Tick checks your pockets, then forgives you.'];
+  { t: 'First things', d: 'Get through today.', g: [['drink', 'Drink clean water'], ['stove', 'Light the stove'], ['pet', 'Say hello to Tick'], ['feed', 'Feed Tick'], ['chop', 'Split firewood at the chopping block'], ['wedge', 'Wedge the chair under the door before dark']] },
+  { t: 'Stay ahead of it', d: 'Wood, water, food. Then do it again tomorrow.', g: [['fishd', 'Catch a fish'], ['trapd', 'Trap a hare, or fish in a basket'], ['bow', 'Make a bow and arrows'], ['build', 'Build something out of your notebook'], ['meat', 'Cook something you caught'], ['pile20', 'Stack 20 firewood on the porch'], ['hunter', 'See who’s been in the yard'], ['hid', 'Hide from something']] },
+  { t: 'Before the snow', d: 'January’s going to ask what you did in September.', g: [['camera', 'Talk to the camera'], ['deer', 'Bring down a deer'], ['stew', 'Eat a hot stew or chowder'], ['jerky6', 'Put away 6 dried meat'], ['coat', 'Sew a fur coat'], ['pile50', 'Stack 50 firewood on the porch'], ['jobs10', 'Do ten different odd jobs'], ['camtrap', 'Find out who’s been leaving cameras']] },
+  { t: 'The brutal months', d: 'Stay warm. Keep the dog fed. Don’t go out if it knocks.', g: [['winter', 'See winter come in'], ['midwinter', 'Reach the middle of winter'], ['letters3', 'Write three letters'], ['nights30', 'Live through thirty nights']] },
+  { t: 'Breakup', d: 'The ice goes out with a lot of noise.', g: [['spring', 'See the ice go out'], ['mail', 'Decide about the letters']] }];
+export const DREAD = ['You haven’t heard anybody talk today.', 'You got two cups down. You put one back.', 'You’ve been listening for a car for about a minute before you catch yourself.', 'There was a word for that thing you hang coats on. You had it yesterday.', 'You check the door. You checked it already.', 'You find you’ve been standing at the window. The tea’s cold.'];
+export const TICKLINES = ['Tick leans on your leg with his whole weight.', 'Tick sighs like he’s been at work all day.', 'Tick puts his nose under your hand until you do it again.', 'Tick thumps his tail twice and calls that enough.', 'Tick goes through your pockets.', 'Tick sneezes on your hand.', 'He’s warm behind the ears. He’s usually warm behind the ears.'];

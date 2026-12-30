@@ -127,3 +127,31 @@ The frame rate on a real graphics card. Everything else in the 0.10 list.
 - The game now starts in a window 42% of the screen's width and height, up from a third: about 60% more area. A browser that was on one third moves to the new size once. Settings still has one third, half, two thirds and fill the browser.
 - It costs nothing to draw. At 4K the picture is 3840 pixels wide whatever the window's size. Timed at 1080p on the test computer, both sizes took about 3 seconds a frame (no graphics card).
 - Checked: title, 22 menus and play in the new window on 1920 by 1080 and 2560 by 1440 screens, with nothing out of reach. Not checked: the frame rate on a real graphics card.
+
+## 0.13, December 30, 2026: a new script, two weeks without Tick, and survival horror
+
+### The story
+- **Rewritten from the first line to the credits** so that it no longer tells you the ending as it goes: the opening, diary, letters, both voices on the radio, the tapes, every memory, the hunt, the four endings and what is left on the porch. The old early hints are gone (the stones Tick lay beside, the single line of tracks, the bowl nobody ate from, jokes about how tall you are). What clues there are have an everyday reading or a wrong one.
+- **Tick is gone for at least fourteen days** (`js/fortnight.js`, `js/tale.js`). One find a day opens on its own day; the den stays empty until the fourteenth night has passed. There are fourteen finds, fourteen mornings and fourteen nights. A save made in the middle of the old hunt carries on at the same point of the longer trail.
+- **More of it.** Five more memories (ten before the end, each in a room the game already had), nine more radio talks, a second voice on channel nine, 48 papers to find (`js/papers.js`), and two more chapters in "See the story", which is now 13 chapters.
+- The rest of the game's notes were loosened to match: 378 lines, and the first line at every place, were redone.
+
+### Survival horror (`js/dark.js`)
+- **Nerve** is a new bar. It wears down in the dark and near whatever is out there, and comes back by a fire, a light, or the dog. Low nerve closes the picture in, and at nothing you black out and lose some hours.
+- **Hide** under the bed, in a root cellar if you dig one, or outdoors by crouching still against a tree with no light on you. If your nerve is gone you may make a noise.
+- **The door and window.** The chair goes under the handle each night. A blanket or a shutter keeps your light in.
+- **The man with the lamp.** The hill people keep away from light. He looks for it.
+- Every night Tick is gone has its own event, and they go on, less often, afterward. Going to bed does not skip them.
+- The lantern burns fuel about a third faster.
+
+### Things to do (`js/chores.js`)
+- 115 odd jobs: 30 about the cabin, on a page in the journal, and 85 out at the places, each with something on the ground to use. Eleven more hidden cameras to pull down. Before this there were about 70 things to use at the places.
+
+### Other changes
+- The shortest year is 32 days instead of 16, because two weeks of it are spoken for.
+
+### Checked
+Taking Tick and getting him back, played at speed: taken on night 3, back 14.4 days later, and not before. All fourteen nights, with a wedged door, an open one and out in the yard. Every odd job, paper and camera used once. The last lamp night. The ending from the porch to the hill. Saves from 0.12 at six points of the story. The whole of "See the story" without drawing it. Nineteen menus at 640 by 360, saving and continuing.
+
+### Not checked
+A long play session by a person, how hard the nights feel, sound, a controller, phones, Firefox and Safari, and the frame rate on a real graphics card.

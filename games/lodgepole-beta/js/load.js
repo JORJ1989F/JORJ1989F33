@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 export async function loadAll(maxAniso, onP) {
   let done = 0; const jobs = []; const q = (p) => { jobs.push(p); p.then(() => onP(++done / jobs.length)); return p; };
-  const blob = async n => { const r = await fetch(n); if (!r.ok) throw new Error('Could not load ' + n); return r.blob(); };
+  const blob = async n => { const r = await fetch(n); if (!r.ok) throw new Error('Couldn’t load ' + n); return r.blob(); };
   const bmp = async (n, flip) => createImageBitmap(await blob('tex/' + n), { imageOrientation: flip ? 'flipY' : 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
   const T = {}; const tex = (k, n, srgb, wrap = true) => q(bmp(n, true).then(b => { const t = new THREE.Texture(b); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.premultiplyAlpha = false; t.needsUpdate = true; T[k] = t; }));
   for (const b of ['pine', 'spruce', 'aspen']) { tex(`bark_${b}_c`, `bark_${b}_c.webp`, true); tex(`bark_${b}_n`, `bark_${b}_n.jpg`, false); }

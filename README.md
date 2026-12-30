@@ -1,6 +1,6 @@
 # JORJ1989F33: Green Hill Beta
 
-**Green Hill Beta**. Live off grid in a ten-by-ten log cabin with a dog named Tick, through four seasons and two valleys. The same game as Green Hill, with a rebuilt look: new water, ground, forest floor, trees, weathered wood and soft shadows. It starts in a small window drawn at 4K with effects off; Settings changes the size and the detail.
+**Green Hill Beta**. Survival horror in a ten-by-ten log cabin. Your dog Tick is taken on the third night, and it takes two weeks to get him back. It starts in a small window drawn at 4K with effects off; Settings changes the size and the detail.
 
 Part of [J@ck's Projects](https://jorj1989f.github.io/JORJ1989F10/).
 
