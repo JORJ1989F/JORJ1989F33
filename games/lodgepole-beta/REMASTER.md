@@ -192,3 +192,9 @@ A long play session by a person, how hard the nights feel, sound, a controller, 
 ## 0.19: realism, pass 5 of 6: people and animals
 - Hill people wear hide shirts and leggings with seams, folds, grime and worn hems, in place of cloth full of hard-edged holes (`folk.js`)
 - Fur is finer, with locks and soft shading, and no longer sparkles like static at a few steps away; the same for every animal in the woods (`animals.js`)
+
+## 0.20: realism, pass 6 of 6: cabin and lens
+- Room corners, the foot of the walls, the rafters and the grooves between logs hold less light, even with effects off (`gfx.js`)
+- Fine grain on wood, cloth, metal and stone close up, at every level (`detail.js`)
+- Window glass has smears and dust, and turns into a mirror at a slant (`cabin.js`)
+- Final colour: strong reds and blues roll off the way film does, and no longer look like plastic. Curtains and peppers are a real red (`yard.js`)
