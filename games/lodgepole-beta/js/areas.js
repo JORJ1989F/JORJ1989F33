@@ -73,6 +73,7 @@ export const AREAS = {
     { const [x, z, w, d] = T.church, Z1 = z + d / 2;
       { const bx = x - 2.05, bz = z - d / 2 + .10, h1 = 2.35, tag = [.36, .24, .075], nail = [.10, .09, .085]; k.box(mt.log, 1.86, 1.62, .05, [.34, .29, .23], bx, h1 - .72, bz); k.box(mt.log, 2.0, .09, .09, [.45, .4, .33], bx, h1 + .13, bz + .02); // the mine's tally board: a hundred tags turned face out, and one nail with nothing on it
         for (let i = 0; i < 101; i++) { const c = i === 100 ? 4.5 : i % 10, q = i === 100 ? 10 : i / 10 | 0, X = bx - .79 + c * .175, Y = h1 - .06 - q * .132, w = ((i * 73) % 17 / 17 - .5) * .22; k.cyl(fm.plain, .005, .005, .035, nail, mat4(X, Y + .035, bz + .04, H, 0, 0), 5); if (i < 100) k.cyl(fm.plain, .036, .036, .005, tag.map(mul(.65 + ((i * 41) % 23) / 40)), mat4(X + w * .02, Y, bz + .045, H, w, 0), 10); }
+        k.cyl(fm.plain, .052, .052, .004, [.40, .33, .24], mat4(bx, h1 - 1.385, bz + .026, H, 0, 0), 14); k.cyl(fm.plain, .008, .008, .045, [.20, .19, .18], mat4(bx, h1 - 1.35, bz + .045, H, 0, 0), 6); // the empty nail, and the wood round it worn pale
         spots.push({ p: [bx, 1.6, bz + .1], l: 'Look at the tally board', t: .8, id: 'tally', f: G => { G.note('A hundred brass tags, all turned face out. Then there’s one nail under them with nothing on it, and the wood around it’s been worn shiny.'); G.flags.tally = true; } }); }
       for (const [px, py, pz, R1] of [[x, 3.05, Z1 + .05, .34]]) k.put(fm.plain, colored(new THREE.TorusGeometry(R1, .028, 5, 26, 5.35), [.50, .48, .43]), mat4(px, py, pz, 0, 0, H + .47));
     }
