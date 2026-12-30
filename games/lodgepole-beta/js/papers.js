@@ -1,6 +1,6 @@
 // More of what people left behind. Written for this game; everybody in here is invented.
 // [place, thing, heading, text, when it can be found (g: the game)]. A paper that would give something away waits until you would know anyway.
-const f = k => g => !!g.saga.f[k], met = g => (g.tale.a.n || 0) >= 12 || !!g.tale.a.back, lamp = g => (g.dark.a.lamp || 0) >= 1, tr = n => g => (g.tale.a.tr || 0) >= n;
+const f = k => g => !!g.saga.f[k], met = g => (g.tale.a.n || 0) >= 12 || !!g.tale.a.back, lamp = g => (g.dark.a.lamp || 0) >= 1, tr = n => g => (g.tale.a.tr || 0) >= n, on = g => !g.folk.off;
 export const PAPERS = [
   // the Averys
   ['burn', 'book', 'A school notebook, singed', '“Ruth Avery. Grade 5. My Summer.\n\nThis summer we got corn and Teddy got the mumps. There are some people who live up the hill and they come in the corn at night. Mama leaves out a pan of biscuits. Papa says that’s what does it. He says you don’t feed a thing you’re scared of.\n\nMama says that’s exactly what you do feed.”'],
@@ -57,5 +57,10 @@ export const PAPERS = [
   ['den', 'paper', 'Under a rock, well back from the den', '“TO THE NEXT GUY: she’s got two cubs and she knows what a bear bell is. It means lunch. Go around. P.S. If you find a left boot it’s mine.”'],
   ['thunder', 'post', 'Painted on the rock, very faded', 'JESUS SAVES, somebody’s put, and somebody else has put LOOK OUT, IT’S SLICK.'],
   ['still', 'paper', 'In an empty jar', '“Daddy says the hill folks came down and helped themselves to a gallon. In the morning there was a whole deer on the step, dressed out, and nineteen of them asleep in the hay.\n\nHe says that’s the best customers he ever had. Nell T., age 9.”'],
-  ['crossing', 'paper', 'In the bread bag, with the worms', '“Dear whoever. I put the worms here for the man over the hill, but he never crosses, so they’re yours. Rainbow’s up to 21 inches. Don’t you dare.”']
+  ['crossing', 'paper', 'In the bread bag, with the worms', '“Dear whoever. I put the worms here for the man over the hill, but he never crosses, so they’re yours. Rainbow’s up to 21 inches. Don’t you dare.”'],
+  // the count
+  ['harrow', 'paper', 'Behind the tally board', '“RULE 9. Every man takes his tag down and turns his tag over when he comes up. A tag not turned is a man not up. H.C.M. Co.”\n\nUnder that, in pencil: “We did it with everybody. Babies too. It was black as your hat and the road was gone. Mrs. Teague stood on the church step and said the numbers off the board, and a hundred people put a hand up. She got to the end and started over. She did it till it was light.\n\nNobody was lost. So we do it every night now.”', on],
+  ['hollow', 'book', 'A ledger, just the last page', 'It’s all the same line, every night, for as many pages as you can stand to turn.\n\n“One hundred. And one to come.\nOne hundred. And one to come.\nNinety-nine. We waited up. He was asleep in the wagon. One hundred. And one to come.\nOne hundred. And one to come.”', on],
+  ['lookout', 'paper', 'Out of the fire log', '“Oct. 9, dusk. People in the street at Harrow. I put the glass on it. They’re in rows. There’s an old woman on the step, and they put their hands up one at a time, like school.\n\nI counted them. I know how that sounds. It was a hundred, and then they all looked at a place where there wasn’t anybody.\n\nOct. 10. Walked over. Not one track. Somebody had swept.”', on],
+  ['donkey', 'paper', 'Glenn’s side of it', '“They had me stand on the end. I didn’t know what it was for. The old lady got to a hundred and looked at me, and I had a sandwich in my hand, so I put up the other one.\n\nShe shook her head. Real nice about it. It’s for somebody.\n\nThey gave me the spoon back. GLENN.”', on]
 ].filter(p => p[2]);

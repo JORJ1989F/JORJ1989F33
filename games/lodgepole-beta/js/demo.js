@@ -151,7 +151,7 @@ export class Demo {
   // ---------------------------------------------------------------- starting and stopping
   start(ch = 0, sh = 0) {
     const { G, ui } = this; if (this.on) return; this.on = true; if (!this.css) { this.css = document.createElement('style'); this.css.textContent = CSS; document.head.append(this.css); }
-    this.had = { folk: G.freeFolk, hold: G.hold, sheet: ui.sheet, tab: ui.tab }; ui.close(); G.newGame({ free: true, season: 1 }); G.hold = true; G.free = true; G.year0 = 0;
+    this.had = { folk: G.freeFolk, hold: G.hold, sheet: ui.sheet, tab: ui.tab }; ui.close(); G.newGame({ free: true, season: 1 }); G.folk.ready(); G.hold = true; G.free = true; G.year0 = 0;
     // the demo may not save, may not hurt anybody, and keeps the game's own messages to itself
     G.save = () => false; G.mark = () => { }; G.happened = () => { }; G.die = () => { }; G.damage = (n) => { G.pl.trauma = Math.min(1, G.pl.trauma + .3 + n / 80); G.hurtF = .5; G.snd.hit(); }; G.loseFish = () => { }; ui.note = () => { }; ui.got = () => { }; ui.chapter = () => { };
     const e = this.el = document.createElement('div'); e.id = 'demo'; e.className = 'out show'; e.innerHTML = '<div class="bl"></div><div class="ch"></div><div class="lb"></div><div class="cd"></div><div class="cap"></div><div class="ui"><button data-d="pause">Pause</button><div class="pr"></div><em></em><button data-d="voice" class="sm">Voice: on</button><button data-d="stop">Leave the demo</button></div>'; document.body.append(e); document.body.classList.add('demo');

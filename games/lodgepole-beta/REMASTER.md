@@ -198,3 +198,16 @@ A long play session by a person, how hard the nights feel, sound, a controller, 
 - Fine grain on wood, cloth, metal and stone close up, at every level (`detail.js`)
 - Window glass has smears and dust, and turns into a mirror at a slant (`cabin.js`)
 - Final colour: strong reds and blues roll off the way film does, and no longer look like plastic. Curtains and peppers are a real red (`yard.js`)
+
+## 0.21: the hundred
+- The hill people are a hundred different people. Each has a body, a face, clothes and things to carry that nobody else has, a name, a number and a way of standing and walking (`cast.js`, `mdl/kin/`). The four shared bodies are gone from play; Wren and the man with the lamp keep theirs
+- They are a cult, and what they do is count. In 1913, in the dark after the road was blown, Mrs. Teague read the numbers off the mine's tally board until it got light, and nobody was lost. They have done it every night since (`cult.js`)
+- **The count**: at dusk in the street at Harrow, all of them, ten shifts of ten, facing the church. A light stops it, a blow breaks it up, and there's a space on the end of the back row
+- **The line**: some nights from the fourth on, a dozen of them walk past the cabin one behind the other, humming
+- **The vigil**: after dark round the fire in the Hollow
+- Somebody you kill stays dead, and nobody puts a hand up for that number. Saves from 0.20 and before load as they are, with all hundred alive
+- The tally board in the church, the open ring over its door and behind the Mother's seat, four papers, and a page in the journal with everybody's picture
+- Title screen: "Meet the hundred" lines them all up to walk around among. The same is in free roam, under season, time and weather
+- Nobody's file is fetched until they are about to be seen. With two of the old bodies gone, starting the game loads 740 KB less than 0.20
+- With "hill people" off, none of it is there and nothing is fetched
+- `tools/kin/` holds the scripts that made the bodies

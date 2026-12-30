@@ -31,6 +31,8 @@ Kalam, SIL Open Font License 1.1, in fonts/LICENSE-Kalam.txt.
 
 Hands, arms, legs and the hill people
 Shaped and posed from the MakeHuman base mesh and shape targets (makehumancommunity.org), released under CC0 1.0 (public domain).
+The hundred hill people in mdl/kin/ start from the same base mesh, shape targets and default
+skin weights, also CC0. Their clothes, hair, masks and everything they carry were made for this game.
 
 ======================================================================
 THE NARRATOR'S VOICE (voice/)
