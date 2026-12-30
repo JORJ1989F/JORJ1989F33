@@ -73,7 +73,8 @@ G.exportModels = async (world, p, o, say) => {
 };
 
 /* ---------------- the game as one web page */
-const SRC = ['vendor/engine-libs.min.js', 'rt-core.js', 'rt-kit.js', 'rt-kit2.js', 'rt-world.js', 'rt-game.js', 'rt-game2.js']; const code = {}; const get = async f => code[f] || (code[f] = await (async () => { const r = await fetch(f); if (!r.ok) throw new Error('the game engine could not be read'); return r.text(); })());
+/* a finished game carries only the model files it needs */
+const srcs = p => { const K = new Set(G.assetsUsed(p).map(id => G.ASSETS[id]?.src).filter(Boolean)); if (K.size) K.add('rt-kit3.js'); if (K.has('rt-kit7.js')) { K.add('rt-kit5.js'); K.add('rt-kit6.js'); } return ['vendor/engine-libs.min.js', 'rt-core.js', 'rt-kit.js', 'rt-kit2.js', ...[...K].sort((a, b) => parseInt(a.slice(6)) - parseInt(b.slice(6))), 'rt-world.js', 'rt-game.js', 'rt-game2.js']; }; const code = {}; const get = async f => code[f] || (code[f] = await (async () => { const r = await fetch(f); if (!r.ok) throw new Error('the game engine could not be read'); return r.text(); })());
 const E = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); const safe = p => JSON.stringify(p).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
 const page = (p, head, body) => `<!DOCTYPE html>
 <html lang="en">
@@ -92,7 +93,7 @@ ${body}
 </body>
 </html>
 `;
-G.webPage = async p => { let b = ''; for (const f of SRC) b += `<script>${(await get(f)).replace(/<\/script/gi, '<\\/script')}</script>\n`; return page(p, '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">\n', b + `<script>GDS.boot(${safe(p)});</script>`); };
+G.webPage = async p => { let b = ''; for (const f of srcs(p)) b += `<script>${(await get(f)).replace(/<\/script/gi, '<\\/script')}</script>\n`; return page(p, '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">\n', b + `<script>GDS.boot(${safe(p)});</script>`); };
 G.exportWeb = async p => G.saveFile(G.slug(p.name) + '.html', await G.webPage(p));
 
 /* ---------------- the game as a web app: a folder with its models, textures, icons and offline support */
@@ -101,7 +102,7 @@ G.appZip = async (world, p, size, say) => {
   for (const k of names) { await put(`assets/textures/${k}_color.jpg`, tex[k].color); await put(`assets/textures/${k}_normal.jpg`, tex[k].normal); await put(`assets/textures/${k}_surface.jpg`, tex[k].surface); } let i = 0;
   for (const a of ids) { say(`Models ${++i} of ${ids.length}`); await pause(); const g = new Gltf({ tex: k => ({ color: [`../textures/${k}_color.jpg`], normal: [`../textures/${k}_normal.jpg`], orm: [`../textures/${k}_orm.jpg`] }) }); g.asset(a, { name: G.ASSETS[a].name }, {}); await put(`assets/models/${a}.glb`, g.glb()); } for (const k of names) await put(`assets/textures/${k}_orm.jpg`, tex[k].orm);
   say('Icons'); const shot = await new Promise(r => { world.screen.render(); const c = document.createElement('canvas'), v = world.r.domElement, s = Math.min(v.width, v.height); c.width = c.height = 512; c.getContext('2d').drawImage(v, (v.width - s) / 2, (v.height - s) / 2, s, s, 0, 0, 512, 512); r(c); }); for (const s of [192, 512]) { const c = document.createElement('canvas'); c.width = c.height = s; c.getContext('2d').drawImage(shot, 0, 0, s, s); await put(`assets/icons/icon-${s}.png`, await new Promise(r => c.toBlob(r, 'image/png'))); }
-  for (const f of SRC) await put('js/' + f.split('/').pop(), await get(f)); await put('game.json', JSON.stringify(p, null, 1)); await put('assets/assets.json', JSON.stringify({ credit: 'Produced by Jack Orville Rose Jr.', textures: names, models: ids }, null, 1)); const t = p.game.title || p.name;
+  const SRC = srcs(p); for (const f of SRC) await put('js/' + f.split('/').pop(), await get(f)); await put('game.json', JSON.stringify(p, null, 1)); await put('assets/assets.json', JSON.stringify({ credit: 'Produced by Jack Orville Rose Jr.', textures: names, models: ids }, null, 1)); const t = p.game.title || p.name;
   await put('manifest.webmanifest', JSON.stringify({ name: t, short_name: t.slice(0, 12), description: p.game.intro || t, author: 'Produced by Jack Orville Rose Jr.', start_url: './', scope: './', display: 'fullscreen', orientation: 'any', background_color: '#0e1114', theme_color: '#0e1114', icons: [192, 512].map(s => ({ src: `assets/icons/icon-${s}.png`, sizes: `${s}x${s}`, type: 'image/png', purpose: 'any' })) }, null, 1));
   await put('index.html', page(p, `<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="assets/icons/icon-192.png">\n<link rel="apple-touch-icon" href="assets/icons/icon-192.png">\n<meta name="theme-color" content="#0e1114">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">\n`, SRC.map(f => `<script src="js/${f.split('/').pop()}"></script>`).join('\n') + `\n<script src="js/app.js"></script>`));
   await z.add('js/app.js', `/* ${t.replace(/\*\//g, '')}. Produced by Jack Orville Rose Jr. */\n/* The fallback below lets the page open straight from a folder, where browsers block reading other files. */\nwindow.GAME = ${safe(p)};\nGDS.bootApp('assets/', 'game.json', window.GAME);\nif ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');\n`); files.push('js/app.js');

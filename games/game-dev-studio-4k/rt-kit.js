@@ -30,7 +30,10 @@ class KB {
   constructor(seed = 1) { this.r = rng(seed); this.seed = seed; this.nodes = []; this.cols = []; this.node('Body'); this._ao = null; }
   node(name, pos = [0, 0, 0], parent = null) { this.n = { name, pos, parent, m: new Map() }; this.nodes.push(this.n); return this; }
   ao(a, b, min) { this._ao = min === undefined ? null : [a, b, min]; return this; }
+  /* a part is everything in a model that shares one material and one color. A variant repaints parts. */
+  part(key, mat, color, o) { if (this.slots) { let q = this.slots.get(key); if (!q) this.slots.set(key, q = { key, mat, color, tint: !!(o && o.tint), leaf: key[0] === '~', n: 0 }); this.sl = q; } const k = this.skin; return k ? k[key] || k['*'] : null; }
   add(g, mat, color = '#fff', o = {}) {
+    if (!o.part) { const q = this.part(mat + '|' + color, mat, color, o); if (q) { mat = q.m || mat; color = q.c || color; if (o.tint) o = { ...o, tint: 0 }; } } if (this.sl) { const P = g.attributes.position; g.computeBoundingBox(); const b = g.boundingBox.getSize(new V3()), z = o.s === undefined ? [1, 1, 1] : typeof o.s === 'number' ? [o.s, o.s, o.s] : o.s; this.sl.n += b.x * Math.abs(z[0]) * b.y * Math.abs(z[1]) + b.y * Math.abs(z[1]) * b.z * Math.abs(z[2]) + b.x * Math.abs(z[0]) * b.z * Math.abs(z[2]); }
     const m = new T.Matrix4(), e = new T.Euler((o.r?.[0] || 0) * D2R, (o.r?.[1] || 0) * D2R, (o.r?.[2] || 0) * D2R), s = o.s === undefined ? [1, 1, 1] : typeof o.s === 'number' ? [o.s, o.s, o.s] : o.s; m.compose(new V3(...(o.p || [0, 0, 0])), new T.Quaternion().setFromEuler(e), new V3(...s)); if (o.m) m.premultiply(o.m);
     if (!g.attributes.normal) g.computeVertexNormals(); const key = mat + (o.tint ? '#' : ''); let b = this.n.m.get(key); if (!b) this.n.m.set(key, b = { mat, tint: o.tint, p: [], n: [], c: [], i: [] });
     const P = g.attributes.position, N = g.attributes.normal, X = g.attributes.color, nm = new T.Matrix3().getNormalMatrix(m), v = new V3(), q = new V3(), base = b.p.length / 3, c = C(color), ao = o.ao || this._ao, flip = m.determinant() < 0;
@@ -43,6 +46,7 @@ class KB {
   sph(r, mat, col, o = {}) { return this.add(S.sph(r), mat, col, o); }
   /* a crown of real leaves on an egg shape, lit as one soft form */
   leaves(c, r, n, size, a, b, o = {}) {
+    [a, b] = this.leafy(a, b);
     const R = this.r, P = [], N = [], X = [], I = [], ca = C(a), cb = C(b), d = new V3(), t = new V3(), u = new V3(), w = new V3(), nn = new V3(), up = new V3(0, 1, 0);
     for (let i = 0; i < n; i++) {
       const z = R() * 2 - 1, f = R() * PI * 2, q = Math.sqrt(1 - z * z); d.set(q * Math.cos(f), z, q * Math.sin(f)); if (o.top !== undefined && d.y < o.top) { d.y = -d.y; } const k = (.72 + .32 * Math.pow(R(), .6)) * (1 + (fbm(d.x * 2.2 + c[0] + this.seed, d.y * 2.2 + c[1], d.z * 2.2 + c[2], 2) - .5) * .5);
@@ -50,10 +54,11 @@ class KB {
       P.push(px - u.x * l * .5, py - u.y * l * .5, pz - u.z * l * .5, px + t.x * W + nn.x * s * .12, py + t.y * W + nn.y * s * .12, pz + t.z * W + nn.z * s * .12, px + u.x * l * .5, py + u.y * l * .5, pz + u.z * l * .5, px - t.x * W + nn.x * s * .12, py - t.y * W + nn.y * s * .12, pz - t.z * W + nn.z * s * .12);
       const sh = lerp(.42, 1, smooth(-.9, .7, d.y)) * lerp(.6, 1, smooth(.7, 1.05, k)), m = R(); w.copy(d).addScaledVector(up, .25).addScaledVector(nn, .35).normalize(); for (let j = 0; j < 4; j++) { N.push(w.x, w.y, w.z); const h = j === 2 ? 1.12 : j === 0 ? .85 : 1; X.push(lerp(ca.r, cb.r, m) * sh * h, lerp(ca.g, cb.g, m) * sh * h, lerp(ca.b, cb.b, m) * sh * h); } I.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3);
     }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(X, 3)); g.setIndex(I); return this.add(g, 'leaf', '#fff', { ...o, ao: null });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(X, 3)); g.setIndex(I); return this.add(g, 'leaf', '#fff', { ...o, ao: null, part: 1 });
   }
   /* long blades or fronds: list of {p, dir angle, tilt, len, w, curve} */
-  blades(L, a, b) { if (this.lod && L.length > 60) L = L.filter((q, i) => q.len > 1.5 || i % 3 === 0).map(q => q.len > 1.5 ? q : { ...q, w: q.w * 2.3, seg: Math.min(2, q.seg || 2) }); const P = [], N = [], X = [], I = [], ca = C(a), cb = C(b), R = this.r; for (const q of L) { const seg = q.seg || 5, ca2 = Math.cos(q.a), sa = Math.sin(q.a), b0 = P.length / 3, m = R(); let x = 0, y = 0, th = q.tilt; for (let i = 0; i <= seg; i++) { const t = i / seg, w = q.w * (q.leaf ? Math.sin(PI * Math.min(1, t * .92 + .08)) : 1 - t * .96); P.push(q.p[0] + ca2 * x - sa * w, q.p[1] + y, q.p[2] + sa * x + ca2 * w, q.p[0] + ca2 * x, q.p[1] + y - w * .3, q.p[2] + sa * x, q.p[0] + ca2 * x + sa * w, q.p[1] + y, q.p[2] + sa * x - ca2 * w); for (let k = 0; k < 3; k++) { N.push(-ca2 * Math.cos(th) * .5, .8, -sa * Math.cos(th) * .5); const h = lerp(.5, 1.1, t) * (k === 1 ? .85 : 1); X.push(lerp(ca.r, cb.r, m) * h, lerp(ca.g, cb.g, m) * h, lerp(ca.b, cb.b, m) * h); } const s = q.len / seg; x += Math.cos(th) * s; y += Math.sin(th) * s; th -= q.curve / seg; } for (let i = 0; i < seg; i++) for (let k = 0; k < 2; k++) { const c = b0 + i * 3 + k; I.push(c, c + 1, c + 3, c + 1, c + 4, c + 3); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(X, 3)); g.setIndex(I); return this.add(g, 'leaf', '#fff', { ao: null }); }
+  leafy(a, b) { const c = '#' + new T.Color(a).lerp(new T.Color(b), .5).getHexString(), q = this.part('~' + c, 'leaf', c); return q && q.c ? ['#' + new T.Color(q.c).multiplyScalar(.6).getHexString(), '#' + new T.Color(q.c).lerp(new T.Color('#ffffff'), .28).getHexString()] : [a, b]; }
+  blades(L, a, b) { [a, b] = this.leafy(a, b); if (this.lod && L.length > 60) L = L.filter((q, i) => q.len > 1.5 || i % 3 === 0).map(q => q.len > 1.5 ? q : { ...q, w: q.w * 2.3, seg: Math.min(2, q.seg || 2) }); const P = [], N = [], X = [], I = [], ca = C(a), cb = C(b), R = this.r; for (const q of L) { const seg = q.seg || 5, ca2 = Math.cos(q.a), sa = Math.sin(q.a), b0 = P.length / 3, m = R(); let x = 0, y = 0, th = q.tilt; for (let i = 0; i <= seg; i++) { const t = i / seg, w = q.w * (q.leaf ? Math.sin(PI * Math.min(1, t * .92 + .08)) : 1 - t * .96); P.push(q.p[0] + ca2 * x - sa * w, q.p[1] + y, q.p[2] + sa * x + ca2 * w, q.p[0] + ca2 * x, q.p[1] + y - w * .3, q.p[2] + sa * x, q.p[0] + ca2 * x + sa * w, q.p[1] + y, q.p[2] + sa * x - ca2 * w); for (let k = 0; k < 3; k++) { N.push(-ca2 * Math.cos(th) * .5, .8, -sa * Math.cos(th) * .5); const h = lerp(.5, 1.1, t) * (k === 1 ? .85 : 1); X.push(lerp(ca.r, cb.r, m) * h, lerp(ca.g, cb.g, m) * h, lerp(ca.b, cb.b, m) * h); } const s = q.len / seg; x += Math.cos(th) * s; y += Math.sin(th) * s; th -= q.curve / seg; } for (let i = 0; i < seg; i++) for (let k = 0; k < 2; k++) { const c = b0 + i * 3 + k; I.push(c, c + 1, c + 3, c + 1, c + 4, c + 3); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(X, 3)); g.setIndex(I); return this.add(g, 'leaf', '#fff', { ao: null, part: 1 }); }
   cbox(x, y, z, w, h, d, ry = 0, rx = 0, rz = 0) { this.cols.push({ k: 'box', p: [x, y, z], s: [w, h, d], r: [rx, ry, rz] }); return this; }
   ccyl(x, y, z, r, h) { this.cols.push({ k: 'cyl', p: [x, y, z], s: [r, h, r], r: [0, 0, 0] }); return this; }
   csph(x, y, z, r) { this.cols.push({ k: 'sph', p: [x, y, z], s: [r, r, r], r: [0, 0, 0] }); return this; }
@@ -68,7 +73,7 @@ G.KB = KB;
 
 /* ---------------- the kit: name, group, build */
 const A = {}; G.ASSETS = A; const GROUPS = G.GROUPS = ['Shapes', 'Platforms', 'Nature', 'Buildings', 'City', 'Racing', 'Farm', 'Arena', 'Pickups', 'Characters', 'Vehicles', 'Lights and effects', 'Zones'];
-const def = (id, name, group, build, o = {}) => { A[id] = { id, name, group, build, ...o }; };
+const def = (id, name, group, build, o = {}) => { A[id] = { id, name, group, build, src: G.KIT, ...o }; };
 const T1 = { tint: true };
 
 /* Shapes: scale these freely, the textures keep their real size */
@@ -237,9 +242,16 @@ zone('goal', 'Finish zone', '#3fa65a', [{ t: 'goal' }]); zone('checkpoint', 'Che
 def('waypoint', 'Point marker', 'Zones', k => k.add(S.lathe([[0, 0], [.22, .6], [0, .8]], 4, true), 'gloss', '#b45ad8', {}), { ghost: 1 });
 
 G.kit = { def, S, C, human, hairCap, sword, HU, wheel, wheels, archs, windowAt, door, gable, trunk, crown, island, pick, zone, T1, PI };
-const cache = {}; G.geo = (id, lod = 0) => { const key = id + (lod ? '~' : ''); if (cache[key]) return cache[key]; const a = A[id] || A.box; let h = 7; for (const c of id) h = h * 31 + c.charCodeAt(0) | 0; const k = new KB(Math.abs(h) % 9999 + 1); k.lod = lod; a.build(k); return cache[key] = k.done(); };
+const cache = {}; G.hasGeo = id => !!cache[id]; G.dropGeo = id => { for (const q of [id, id + '~']) { const k = cache[q]; if (k) { for (const n of k.nodes) n.geo.dispose(); delete cache[q]; } } };
+/* the parts of a model, biggest first */
+const parts = {}; G.parts = id => { id = A[id]?.root || id; if (parts[id]) return parts[id]; const a = A[id]; if (!a) return []; let h = 7; for (const c of id) h = h * 31 + c.charCodeAt(0) | 0; const k = new KB(Math.abs(h) % 9999 + 1); k.slots = new Map(); a.build(k); for (const n of k.nodes) n.m.clear(); return parts[id] = [...k.slots.values()].sort((x, y) => y.n - x.n); };
+/* a variant is a model of its own: { id, name, of, map: { part: { c: color, m: material } }, b: abilities, s: size } */
+G.variant = v => { const b = A[v.of]; if (!b || !v.id) return null; const sig = v.of + JSON.stringify(v.map || {}), old = A[v.id]; if (old && old.sig !== sig) G.dropGeo(v.id); return A[v.id] = { ...b, id: v.id, name: v.name || b.name, group: 'My variants', base: b.base || b.group, root: b.root || b.id, variant: v, sig, beh: v.b || b.beh, size: v.s, build: k => { k.skin = v.map || {}; b.build(k); } }; };
+G.useVariants = p => { for (const v of p.skins || []) G.variant(v); };
+G.kindOf = a => a.base || a.group;
+G.GREEN = G.GREEN || new Set(['Nature']); G.BUILT = new Set(['Buildings', 'Houses', 'Building parts']); G.geo = (id, lod = 0) => { const key = id + (lod ? '~' : ''); if (cache[key]) return cache[key]; const a = A[id] || A.box; let h = 7; for (const c of a.root || id) h = h * 31 + c.charCodeAt(0) | 0; const k = new KB(Math.abs(h) % 9999 + 1); k.lod = lod; a.build(k); return cache[key] = k.done(); };
 /* trees and bushes with many leaves get a lighter far version */
-G.hasLod = id => { const a = A[id]; if (!a || a.group !== 'Nature') return false; const g = G.geo(id); return g.nodes[0].geo.index.count > 9000; };
+G.hasLod = id => { const a = A[id]; if (!a || !G.GREEN.has(G.kindOf(a))) return false; const g = G.geo(id); return g.nodes[0].geo.index.count > 9000; };
 
 /* ---------------- joints in motion: shared by every human, slime, drone, bird and quad */
 G.pose = (n, rig, s, dt) => {
