@@ -15,7 +15,7 @@ export class Dark {
   // everything that is saved: n nights lived through, ng the last night that did something, wedge and cover, the lamp story, cameras
   reset(d) { this.a = d ? { ...d } : {}; this.ev = null; this.vis = null; this.q = []; this.out_(true); if (this.man) this.leave_(); this.m = null; this.lampG.visible = false; for (const f of this.fires) f.visible = false; this.boots.visible = this.a.lamp === 1; this.sees_ = 0; this.said = {}; if (this.el) this.el.style.opacity = 0; }
   pack() { return this.a; }
-  get off() { const G = this.G; return G.free || G.set?.stalk === false && G.set?.folk === false; }
+  get off() { const G = this.G; return G.free || G.set?.stalk === false || G.set?.stalk === 'false'; }
   get nofolk() { return this.G.folk.off; }
   tell(t, c = 'bad') { this.G.ui.note(t, c); }
   at(t, f) { this.q.push([t, f]); }
@@ -50,7 +50,7 @@ export class Dark {
     const G = this.G, a = this.a, h = G.cl.hour, n = this.day; if (this.off || this.ev || !(h > 20.2 || h < 4) || G.tale.scene || G.tale.ice || a.ng === n || G.tale.a.home) return null; const s = this.script; if (s) return this.nofolk && !['lamp', 'latch', 'hush', 'yard', 'shot'].includes(s) ? pick(['hush', 'lamp', 'latch']) : s;
     if (G.tale.away) return null; const t = G.tale.a, e = G.saga?.end; if (!t.back) return null; if (this.finale) return 'last'; if ((t.tr || 0) >= 1 || G.dayN() < 6) return null; if (a.nx === undefined) a.nx = n + 2; if (n < a.nx) return null;
     const L = a.lamp ? ['hush', 'latch'] : ['yard', 'lamp', 'yard', 'hush']; if (!this.nofolk && !G.folk.peace) L.push('inside', 'roof', 'name', 'latch', 'knock', 'ring', 'inside'); return pick(L); }
-  get finale() { const G = this.G, t = G.tale.a, e = G.saga?.end; return !this.nofolk && !this.a.lamp && t.back && e && e !== 'road' && G.cl.day + 1 > (G.saga.f.settled || 0) + 1; }
+  get finale() { const G = this.G, t = G.tale.a, e = G.saga?.end; return !this.off && !this.nofolk && !this.a.lamp && t.back && e && e !== 'road' && G.cl.day + 1 > (G.saga.f.settled || 0) + 1; }
   // called as you lie down: if the night has something for you, you sleep up to it
   bedtime() { const G = this.G, k = this.due(); if (!k || !G.pl.inside) return false; const go = (24 + 1.2 + R() * 1.4 - G.cl.hour) % 24; if (go > 9) return false; G.sleeping = true; G.torch.on = G.lampOn = false; G.ui.fade(1, G.tale.away ? 'You lie down on your side. You leave him his.' : 'Tick circles twice and drops like a sack.'); setTimeout(() => { if (G.mode !== 'play') return; G.pass(go); G.s.energy = clamp(G.s.energy + go * 10, 0, 100); G.sleeping = false; G.E.primeSky(); G.ui.fade(0); this.tell(pick(['You’re awake. You don’t know what did it.', 'You’re awake, all at once.', 'Something woke you up.'])); this.start(k); }, 2400); return true; }
   start(k) {

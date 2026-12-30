@@ -173,15 +173,20 @@ export class Demo {
   title() { const e = this.$('.ch'); e.textContent = this.C[this.c].n; e.classList.add('on'); clearTimeout(this.ct); this.ct = setTimeout(() => e.classList.remove('on'), 4200); }
   // ---------------------------------------------------------------- the voice
   pick() { if (!('speechSynthesis' in window)) return; const L = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); const rate = v => (/natural|neural|premium|enhanced/i.test(v.name) ? 60 : 0) + (/en[-_]US/i.test(v.lang) ? 20 : 0) + (/guy|andrew|brian|christopher|davis|roger|steffan|eric|alex|daniel|aaron|tom|david|mark/i.test(v.name) ? 14 : 0) + (/google us/i.test(v.name) ? 12 : 0) + (v.localService ? 1 : 0); this.vc = L.sort((a, b) => rate(b) - rate(a))[0] || null; const her = v => (/aria|jenny|zira|samantha|michelle|emma|ava|susan|sonia|libby|hazel|karen|moira|female|google us english/i.test(v.name) ? 40 : 0) + (/natural|neural|premium|enhanced/i.test(v.name) ? 30 : 0) + (/en[-_]US/i.test(v.lang) ? 10 : 0); const W = L.filter(v => v !== this.vc && her(v) >= 40).sort((a, b) => her(b) - her(a)); this.vw = W[0] || null; }
-  hush() { this.u = null; try { speechSynthesis.cancel(); } catch (e) { } }
+  hush() { this.sk = (this.sk || 0) + 1; this.spk?.stop(); this.u = null; try { speechSynthesis.cancel(); } catch (e) { } }
   tell(L) { this.hush(); this.q = L || []; this.li = -1; this.line(); }
   line() {
     this.li++; const x = this.q[this.li], c = this.$('.cap'); this.lt = 0; this.ld = false; c.innerHTML = ''; if (x === undefined) return; const s = document.createElement('span'); const who = x.w, tx = x.t ?? x; s.textContent = tx; c.append(s); this.le = tx.split(/\s+/).length / 2.55 + .55; this.sp = false; this.gave = false;
+    if (this.voice && this.spk && !window.noVoice && !this.mute2) { // the narrator: the line that is due, and the next one got ready behind it
+      const n = this.sk = (this.sk || 0) + 1, nx = this.q[this.li + 1], me = this.u = {}; this.le = Math.max(this.le, 4); if (nx) this.spk.get(nx.t ?? nx, nx.w || 'you'); this.spk.stop(); this.spk.say(tx, who || 'you', d => { if (this.sk === n) { this.sp = true; this.le = d; } }, ok => { if (this.sk !== n) return; if (ok) this.ld = true; else { this.u = null; this.sp = false; if ((this.bad = (this.bad || 0) + 1) > 2) this.mute2 = true; this.plain(tx, who); } }); void me; return; }
+    this.plain(tx, who);
+  }
+  plain(tx, who) { // the browser's own voice, if there is no other
     if (this.voice && this.vc && !window.noVoice) { try { const u = this.u = new SpeechSynthesisUtterance(tx), vc = who && this.vw || this.vc; u.voice = vc; u.lang = vc.lang; u.rate = this.rate || .98; u.pitch = who ? this.vw ? 1 : 1.3 : .92; u.onstart = () => { if (this.u === u) { this.sp = true; this.dumb = 0; } }; u.onend = () => { if (this.u === u) this.ld = true; }; u.onerror = () => { if (this.u === u) { this.sp = false; this.u = null; } }; speechSynthesis.speak(u); } catch (e) { this.u = null; } }
   }
   talk(dt) {
-    if (this.li >= this.q.length) return; this.lt += dt; if (this.u && !this.sp && this.lt > 1.6) { this.hush(); this.dumb = (this.dumb || 0) + 1; if (this.dumb > 2) this.vc = null; } // no sound came: go on with the words alone
-    if (this.ld ? this.lt > this.lx + .22 : this.u ? this.lt > this.le * 1.5 + 2.5 : this.lt > this.le) this.line(); if (!this.ld) this.lx = this.lt;
+    if (this.li >= this.q.length) return; this.lt += dt; if (this.u && !this.sp && this.lt > (this.spk && !this.mute2 ? 25 : 1.6)) { this.hush(); this.dumb = (this.dumb || 0) + 1; if (this.dumb > 2) this.vc = null; } // no sound came: go on with the words alone
+    if (this.ld ? this.lt > this.lx + .22 : this.u ? this.lt > this.le * 1.5 + (this.sp ? 2.5 : 26) : this.lt > this.le) this.line(); if (!this.ld) this.lx = this.lt;
   }
   get told() { return this.li >= this.q.length; }
   // ---------------------------------------------------------------- one shot after another

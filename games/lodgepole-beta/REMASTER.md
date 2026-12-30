@@ -155,3 +155,11 @@ Taking Tick and getting him back, played at speed: taken on night 3, back 14.4 d
 
 ### Not checked
 A long play session by a person, how hard the nights feel, sound, a controller, phones, Firefox and Safari, and the frame rate on a real graphics card.
+
+## 0.14: realism, pass 1 of 6: light
+- Light from a fire, stove or lamp now comes back off the boards and the earth, so things turned away from it are dim and not black (`uBp`, `uBc` in `gfx.js`, filled in `engine.js`)
+- Sunlight comes back up off the ground onto walls, bellies and the undersides of branches (`uSb`)
+- The hand lamp, torch and campfires reach as far as real ones, and firelight reads as warm and not as red
+- Rain and heavy cloud take the sun away: grey light, no orange clouds in the rain (`climate.js`)
+- Night picture opens up a little more, the way eyes do; snow glares less
+- Costs 2 to 3% of drawing time with effects off, against 0.13 in the same views

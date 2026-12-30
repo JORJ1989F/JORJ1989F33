@@ -7,13 +7,14 @@ import { V, clamp, lerp, ss } from './util.js';
 import { height, waterDepth, LAKE, CAB } from './world.js';
 import { INTRO, HUNTER, DIARY, LETTERS, ENDING } from './story.js';
 import { SIGNS, STORY } from './tale.js';
+import { cut as say } from './speak.js';
 import { N, TAPES, NOTES2 } from './saga.js';
 import { NOTES } from './finds.js';
 
 const hyp = Math.hypot, R = Math.random;
 // ------------------------------------------------------------------ turning a page into things you can say
 const cut = (s, w) => { // whole sentences, a caption's worth at a time
-  const S = s.replace(/\s+/g, ' ').trim().match(/[^.?!]+(?:[.?!]+[”’]*|$)\s*/g) || [], out = []; for (const q of S) { const x = q.trim(); if (!x || !/[a-z0-9]/i.test(x)) continue; const l = out[out.length - 1]; if (l && l.length + x.length < 118) out[out.length - 1] = l + ' ' + x; else out.push(x); } return out.map(t => w ? { t, w } : t);
+  return say(s, w).map(q => w ? q : q.t);
 };
 export const read = s => s.split(/\n\n+/).flatMap(p => cut(p.replace(/\n/g, ' ')));
 export const spoken = (s, w = 'wren') => { // what is inside the quotation marks is hers, and the rest is yours
@@ -89,7 +90,7 @@ function script(D) {
   ] });
 
   // ---------------------------------------------------------------- 5
-  const radio = (keys, seas, hr, extra = {}) => scene(keys.flatMap(k => spoken(N[k][0])), { set: () => { folk(); D.when(seas, hr, 'clear'); G.stove.lit = true; G.stove.fuel = 6; G.saga.f.power = extra.power ? 1 : 0; const q = w(.9, 0, 5.4); dog(q.x, q.z, ...(v => [v.x, v.z])(w(-1, 0, 9))); G.snd.static_(1.2); extra.set?.(); }, run: (t, h) => { if ((D.st_ = (D.st_ ?? 9) - h) < 0) { D.st_ = 11 + R() * 7; G.snd.static_(.4, .3); } extra.run?.(t, h); }, end: () => { G.saga.f.power = 0; extra.end?.(); nobody(); }, cam: extra.cam || cuts(home(9.5, 2.0, .35, .05, 1.3), site('radio'), home(13, 3.4, -.7, -.4, 1.5)) });
+  const radio = (keys, seas, hr, extra = {}) => scene(keys.flatMap(k => spoken(N[k][0], k[0] === 'w' ? 'man' : 'wren')), { set: () => { folk(); D.when(seas, hr, 'clear'); G.stove.lit = true; G.stove.fuel = 6; G.saga.f.power = extra.power ? 1 : 0; const q = w(.9, 0, 5.4); dog(q.x, q.z, ...(v => [v.x, v.z])(w(-1, 0, 9))); G.snd.static_(1.2); extra.set?.(); }, run: (t, h) => { if ((D.st_ = (D.st_ ?? 9) - h) < 0) { D.st_ = 11 + R() * 7; G.snd.static_(.4, .3); } extra.run?.(t, h); }, end: () => { G.saga.f.power = 0; extra.end?.(); nobody(); }, cam: extra.cam || cuts(home(9.5, 2.0, .35, .05, 1.3), site('radio'), home(13, 3.4, -.7, -.4, 1.5)) });
   C.push({ n: 'Channel nine', shots: [
     scene(['You turn the crank after dark, like it says. Static.', 'Then a voice.'], { set: () => { D.when(1.36, 20.8, 'clear'); G.stove.lit = true; G.stove.fuel = 6; G.snd.static_(2); }, run: t => { if (D.once('s', t > 3)) G.snd.static_(1.5); }, cam: home(8, 1.8, .5, .2, 1.3) }),
     radio(['c1', 'c1b'], 1.36, 21.0, { power: 1 }),
