@@ -146,8 +146,15 @@ zeroclock|Set the clock to zero
 slowmo|Slow motion for|n:Seconds:3
 fastmo|Speed everything up for|n:Seconds:5`);
 A('Sound', `sound|Play a sound|snd
+soundat|Play a sound at|snd|t
+soundloop|Start a sound that keeps going|snd
+soundstop|Stop the sounds that keep going
 music|Change the music|mus
+songonce|Play a song once|mus
+levelsong|Go back to the level's own song
 stopmusic|Stop the music
+musicvol|Set the music volume|n:Percent:50
+musicspeed|Set the music speed|n:Percent:120
 volume|Set the volume|n:Percent:50
 rumble|Rumble the controller|n:Seconds:1`);
 A('Counters and switches', `addcount|Add to a counter|k:Counter|n:Amount:1
@@ -192,11 +199,11 @@ const esc = s => String(s ?? '').replace(/[<&]/g, ''), DO = G.DO = {
   /* time */
   limit(g, r, e, P, m) { g.set = { ...g.set, timeLimit: g.time + m }; }, stopclock(g) { g.clk = true; }, runclock(g) { g.clk = false; }, zeroclock(g) { g.time = 0; }, slowmo(g, r, e, P, m) { g.ts = .35; g.tsT = m; }, fastmo(g, r, e, P, m) { g.ts = 1.8; g.tsT = m; },
   /* sound */
-  stopmusic(g) { g.sfx.music('none'); }, volume(g, r, e, P, m) { if (g.sfx.m) g.sfx.m.gain.value = .35 * clamp(m / 100, 0, 2); }, rumble(g, r, e, P, m) { G.rumble(1, 1, Math.min(5, m) * 1000); },
+  stopmusic(g) { g.mo = ['none', { fade: .8 }]; g.tune(); }, songonce(g, r) { const k = g.mo; g.mo = [r.mus || 'action', { fade: .3, loop: false, again: 1, done: () => { g.mo = k || null; if (!g.over) g.tune(); } }]; g.sfx.song('none', { fade: .3 }); g.tune(); }, levelsong(g) { g.mo = null; g.tune(); }, musicvol(g, r, e, P, m) { if (g.sfx.mb) g.sfx.mb.gain.setTargetAtTime((g.proj.audio?.vol?.music ?? .7) * clamp(m / 100, 0, 2), g.sfx.c.currentTime, .2); }, musicspeed(g, r, e, P, m) { g.sfx.rate(clamp(m / 100, .25, 3)); }, soundat(g, r, e) { if (e) g.sfx.play(r.snd || 'win', { p: e.g.position, reach: 40 }); }, soundloop(g, r) { (g.lps = g.lps || []).push(g.sfx.play(r.snd || 'win', { loop: true })); }, soundstop(g) { for (const h of g.lps || []) h && h.stop(.3); g.lps = []; }, volume(g, r, e, P, m) { if (g.sfx.m) g.sfx.m.gain.value = clamp(m / 100, 0, 2); }, rumble(g, r, e, P, m) { G.rumble(1, 1, Math.min(5, m) * 1000); },
   /* counters and switches */
   addcount(g, r, e, P, m) { const k = r.key || 'Counter 1'; g.cnt[k] = (g.cnt[k] || 0) + m; }, setcount(g, r, e, P, m) { g.cnt[r.key || 'Counter 1'] = m; }, switchon(g, r) { g.sw[r.key || 'Switch 1'] = true; }, switchoff(g, r) { g.sw[r.key || 'Switch 1'] = false; }, flip(g, r) { const k = r.key || 'Switch 1'; g.sw[k] = !g.sw[k]; }
 };
-const NOPL = new Set(['level', 'restart', 'pause', 'rearm', 'title', 'talk', 'speak', 'goal', 'ungoal', 'count', 'mark', 'unmark', 'unfreeze', 'ghostp', 'unghost', 'takescore', 'setscore', 'mulscore', 'dblscore', 'setitem', 'clearitem', 'gift', 'scatter', 'copyobj', 'raise', 'lower', 'turnobj', 'spinon', 'spinoff', 'scaleobj', 'hop', 'shakeobj', 'dropobj', 'paint', 'glowobj', 'fadeobj', 'smash', 'ghostobj', 'solid', 'stay', 'shut', 'press', 'killall', 'killone', 'hurtall', 'healfoes', 'freezefoes', 'slowfoes', 'calm', 'angry', 'scalefoes', 'paintfoes', 'nextwave', 'stopwaves', 'view', 'zoom', 'lens', 'lookat', 'flash', 'blink', 'tint', 'untint', 'bars', 'unbars', 'edges', 'hidehud', 'showhud', 'fireworks', 'lightning', 'lighton', 'lightoff', 'lightcol', 'dayrun', 'fog', 'dim', 'waterup', 'waterdown', 'wind', 'quake', 'limit', 'stopclock', 'runclock', 'zeroclock', 'slowmo', 'fastmo', 'stopmusic', 'volume', 'rumble', 'addcount', 'setcount', 'switchon', 'switchoff', 'flip']);
+const NOPL = new Set(['soundat', 'soundloop', 'soundstop', 'songonce', 'levelsong', 'musicvol', 'musicspeed', 'level', 'restart', 'pause', 'rearm', 'title', 'talk', 'speak', 'goal', 'ungoal', 'count', 'mark', 'unmark', 'unfreeze', 'ghostp', 'unghost', 'takescore', 'setscore', 'mulscore', 'dblscore', 'setitem', 'clearitem', 'gift', 'scatter', 'copyobj', 'raise', 'lower', 'turnobj', 'spinon', 'spinoff', 'scaleobj', 'hop', 'shakeobj', 'dropobj', 'paint', 'glowobj', 'fadeobj', 'smash', 'ghostobj', 'solid', 'stay', 'shut', 'press', 'killall', 'killone', 'hurtall', 'healfoes', 'freezefoes', 'slowfoes', 'calm', 'angry', 'scalefoes', 'paintfoes', 'nextwave', 'stopwaves', 'view', 'zoom', 'lens', 'lookat', 'flash', 'blink', 'tint', 'untint', 'bars', 'unbars', 'edges', 'hidehud', 'showhud', 'fireworks', 'lightning', 'lighton', 'lightoff', 'lightcol', 'dayrun', 'fog', 'dim', 'waterup', 'waterdown', 'wind', 'quake', 'limit', 'stopclock', 'runclock', 'zeroclock', 'slowmo', 'fastmo', 'stopmusic', 'volume', 'rumble', 'addcount', 'setcount', 'switchon', 'switchoff', 'flip']);
 
 /* ---------------- the parts of the game these actions lean on */
 const SCSS = `.gx .ov{position:absolute;inset:0;pointer-events:none}.gx .bars i{position:absolute;left:0;right:0;height:0;background:#000;transition:height .6s}.gx .bars i:first-child{top:0}.gx .bars i:last-child{bottom:0}.gx .bars.on i{height:11%}.gx .bigw{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:clamp(34px,8cqw,96px);line-height:1.05;text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 24px rgba(0,0,0,.45);padding:0 5%;opacity:0;transition:opacity .25s}.gx .bub{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#15181d;border-radius:14px;padding:8px 14px;max-width:260px;font-size:17px;text-align:center}.gx .bub:after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}.gx .mkr{position:absolute;width:34px;height:34px;margin:-34px 0 0 -17px;background:var(--ac);clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}.gx.nohud .tl,.gx.nohud .tr,.gx.nohud .tc,.gx.nohud .map,.gx.nohud .speed{visibility:hidden}`;

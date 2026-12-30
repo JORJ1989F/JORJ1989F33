@@ -6,7 +6,7 @@ A 3D game maker that runs in the browser and draws at up to 3840 × 2160. Place 
 
 ## What is in it
 
-3,662 models, 54 materials, 62 skies, 53 abilities, 33 rule events and 150 rule actions, 10 ways to play, 12 sample games and 8 ready-made maps. Games can have several levels.
+3,663 models, 54 materials, 62 skies, 55 abilities, 33 rule events and 157 rule actions, 10 ways to play, 12 sample games and 8 ready-made maps. Games can have several levels.
 
 ## Colors, textures and variants
 
@@ -15,6 +15,18 @@ Pick any model, character, enemy or vehicle, then change the color or texture of
 ## Blank maps, land and skies
 
 Start with a blank map of any of 40 kinds of ground, from savanna to the Moon: flat, hilly, an island in the sea, or floating in the sky. There are 200 land pieces to build with, five shapes for each kind of ground, and 62 skies with moons, planets, northern lights, nebulas and rainbows. Moons, planets and lights also show in web and Godot exports.
+
+## Songs and sounds
+
+The Sound tab holds everything you hear.
+
+- **Songs:** 78 ready-made songs in 26 moods, a songwriter that makes new ones, and imports from Guitar Pro (gp3, gp4, gp5, gpx, gp), MIDI, Power Tab (ptb), MP3, WAV and OGG.
+- **What plays when:** pick a song for the start screen, each level, enemies close by, bosses, the last lap, low health, under water, night, pause, winning and losing. Give any object the ability "Music here" to play a song in an area, or while that enemy is after you. Songs fade into each other and pick up where they left off.
+- **Song editor:** a piano roll for MIDI, Guitar Pro and Power Tab songs. Draw, move, stretch and copy notes, set loudness, tempo and beats, and shape the synth of every channel: two sound sources, envelope, filter, vibrato, drive, chorus, echo and hall. It also saves MIDI and WAV files.
+- **Sounds:** 214 ready-made sounds and your own imports. Swap any sound of the game, or give an object the ability "Makes a sound" so it is heard from where it stands. Footsteps change with the ground.
+- **Rules:** play a sound, play it at an object, keep it going, change the song, play one once, set music volume and speed.
+
+Songs made of notes stay small, because the exported game plays them with the same synth. Songs from files are packed into the export.
 
 ## Platform fighter
 
