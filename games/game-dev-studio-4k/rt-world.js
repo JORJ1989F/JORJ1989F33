@@ -154,7 +154,7 @@ G.unpackTerrain = (d, t) => { const n = t.h0.length; t.h0.fill(0); t.p.fill(0); 
 /* a game can hold several levels. The open one lives in the project itself, the rest wait in p.levels */
 const LV = ['world', 'terrain', 'roads', 'objects', 'rules', 'view', 'cam']; G.LEVEL_KEYS = LV;
 G.levelCount = p => p.levels ? p.levels.length : 1;
-G.pickLevel = (p, i) => { if (!p.levels || i === (p.at || 0)) return p; const l = p.levels[i], q = { ...p, at: i }; for (const k of LV) if (l[k] !== undefined) q[k] = l[k]; q.game = { ...p.game, ...(l.cam || {}) }; return q; };
+G.pickLevel = (p, i) => { if (!p.levels || i === (p.at || 0)) return p.cam ? { ...p, game: { ...p.game, ...p.cam } } : p; const l = p.levels[i], q = { ...p, at: i }; for (const k of LV) if (l[k] !== undefined) q[k] = l[k]; q.game = { ...p.game, ...(l.cam || {}) }; return q; };
 class World {
   constructor(screen, o = {}) {
     this.screen = screen; this.r = screen.r; this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(55, 1.7, .1, 1600); this.scene.fog = new T.FogExp2('#fff', .002); this.tex = new G.TexLib(this.r, o.tex || 1024); this.mats = new G.MatLib(this.tex); this.objs = new Map(); this.roads = []; this.roadM = new T.Group(); this.scene.add(this.roadM); this.waterY = -999; this.editor = !!o.editor; this.root = new T.Group(); this.scene.add(this.root);

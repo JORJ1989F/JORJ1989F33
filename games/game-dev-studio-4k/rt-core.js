@@ -149,11 +149,19 @@ vec3 nx=vec3(nO.x,a.y+nO.y,a.x+nO.z),ny=vec3(b.x+nO.x,nO.y,b.y+nO.z),nz=vec3(c.x
 G.MatLib = MatLib;
 
 /* ------------------------------------------------ sky */
-const SKY_F = `varying vec3 vD;uniform vec3 uSun,uTop,uHor,uGnd,uSunC;uniform float uT,uCloud,uStar,uEnv,uDisc;${MACRO}
+const SKY_F = `varying vec3 vD;uniform vec3 uSun,uTop,uHor,uGnd,uSunC,uMoonC,uAur2,uNeb2;uniform vec4 uMoon,uAur,uNeb;uniform float uT,uCloud,uStar,uEnv,uDisc,uMoonK,uBow;${MACRO}
 float f5(vec2 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*mn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return s;}
+vec3 extra(vec3 c,vec3 d,float y){
+if(uNeb.w>0.&&y>-.1){vec2 p=d.xz/(abs(y)+.55)*1.5+4.;float a=f5(p+f5(p*1.3+2.)*1.1),b=f5(p*1.7+9.);c+=mix(uNeb.rgb,uNeb2,smoothstep(.35,.7,b))*pow(smoothstep(.34,.86,a),1.6)*uNeb.w*1.1*smoothstep(-.1,.25,y);}
+if(uAur.w>0.&&y>.03){for(int i=0;i<3;i++){float k=float(i);vec2 p=d.xz/(y+.22+k*.05);float w=mn(p*vec2(.9,.55)+vec2(uT*.025+k*7.,k*3.))+.35*mn(p*2.3+vec2(-uT*.03,k));float b=pow(1.-min(1.,abs(w-.62)*4.2),2.5);float s=.55+.75*mn(vec2(atan(d.x,d.z)*26.+k*9.+uT*.12,1.));c+=mix(uAur.rgb,uAur2,clamp(y*1.7+k*.12,0.,1.))*b*s*uAur.w*.55*smoothstep(.03,.2,y)*(1.-smoothstep(.55,.95,y));}}
+if(uMoon.w>0.&&dot(d,uMoon.xyz)>0.){vec3 rx=normalize(cross(vec3(0.,1.,0.),uMoon.xyz)),ry=cross(uMoon.xyz,rx);vec2 m=vec2(dot(d,rx),dot(d,ry))/uMoon.w;float r=length(m);c+=uMoonC*.10*exp(-max(r-1.,0.)*2.6);if(r<1.){vec3 n=vec3(m,sqrt(1.-r*r));float li=clamp(dot(n,normalize(vec3(.55,.42,.6)))*1.15+.1,.04,1.);float t=uMoonK>1.5?.74+.26*sin(n.y*15.+f5(n.xy*vec2(2.,5.))*5.):.62+.5*smoothstep(.3,.62,f5(n.xy*2.6+7.));c=mix(c,max(c*.94,uMoonC*t*li*1.15),smoothstep(1.,.955,r));}
+if(uMoonK>2.5){vec2 q=vec2(m.x*.93+m.y*.37,(m.y*.93-m.x*.37)*3.6);float g=length(q);float b=smoothstep(1.32,1.38,g)*smoothstep(2.2,2.12,g)*(.62+.38*sin(g*34.));if(!(r<1.&&q.y>0.))c=mix(c,uMoonC*1.05,b*.8);}}
+if(uBow>0.){vec3 a=normalize(vec3(-uSun.x,-abs(uSun.y)*.3,-uSun.z));float t=(acos(clamp(dot(d,a),-1.,1.))-.70)/.105;if(t>0.&&t<1.)c+=clamp(vec3(max(1.9-abs(t*6.-4.7),.55-abs(t*6.-.2)),1.7-abs(t*6.-3.1),1.7-abs(t*6.-1.3)),0.,1.)*vec3(1.,.9,1.)*.5*uBow*smoothstep(0.,.25,t)*smoothstep(1.,.75,t)*smoothstep(-.02,.12,y);}
+return c;}
 void main(){vec3 d=normalize(vD);float y=d.y;vec3 c=mix(uHor,uTop,pow(clamp(y,0.,1.),.52));float sd=max(dot(d,uSun),0.);
 c+=uSunC*(pow(sd,6.)*.10+pow(sd,48.)*.22)*smoothstep(-.12,.1,y);
 if(uStar>.0&&y>0.){vec2 q=d.xz/(y+.25)*90.;vec2 i=floor(q);float h=mh(i+17.);vec2 f=fract(q)-.5-(vec2(mh(i+3.),mh(i+9.))-.5)*.6;float tw=.7+.3*sin(uT*2.+h*50.);c+=uStar*tw*step(.965,h)*smoothstep(.13,.0,length(f))*vec3(1.2,1.25,1.4)*(h-.95)*28.;}
+if(uMoon.w+uAur.w+uNeb.w+uBow>0.)c=extra(c,d,y);
 if(y>.015&&uCloud>.01){vec2 p=d.xz/(y+.12)*1.25+vec2(uT*.006,uT*.002);float n=f5(p+f5(p*1.7)*.35);float cv=mix(.74,.24,uCloud);float k=smoothstep(cv,cv+.2,n)*smoothstep(.015,.2,y);float n2=f5(p+uSun.xz*.22+f5(p*1.7)*.35);float li=clamp(.62+(n-n2)*2.6,.0,1.4);vec3 cc=mix(uHor*.62+uTop*.18,uSunC*.55+uHor*.75,li);c=mix(c,cc,k*.93);}
 c=mix(c,uGnd,smoothstep(.0,-.25,y));
 float disc=smoothstep(.99962,.99985,sd);c+=uSunC*disc*uDisc*(1.-uEnv);gl_FragColor=vec4(c,1.);
@@ -168,7 +176,7 @@ const C = h => new T.Color(h), mixc = (a, b, t) => a.clone().lerp(b, t);
 class Sky {
   constructor(renderer, scene) {
     this.r = renderer; this.scene = scene; const g = new T.SphereGeometry(1, 48, 32);
-    this.u = { uSun: { value: new V3(0, 1, 0) }, uTop: { value: C('#fff') }, uHor: { value: C('#fff') }, uGnd: { value: C('#fff') }, uSunC: { value: C('#fff') }, uT: { value: 0 }, uCloud: { value: .4 }, uStar: { value: 0 }, uEnv: { value: 0 }, uDisc: { value: 18 } };
+    this.u = { uSun: { value: new V3(0, 1, 0) }, uTop: { value: C('#fff') }, uHor: { value: C('#fff') }, uGnd: { value: C('#fff') }, uSunC: { value: C('#fff') }, uT: { value: 0 }, uCloud: { value: .4 }, uStar: { value: 0 }, uEnv: { value: 0 }, uDisc: { value: 18 }, uMoon: { value: new T.Vector4() }, uMoonC: { value: C('#fff') }, uMoonK: { value: 1 }, uAur: { value: new T.Vector4() }, uAur2: { value: C('#fff') }, uNeb: { value: new T.Vector4() }, uNeb2: { value: C('#fff') }, uBow: { value: 0 } };
     this.mat = new T.ShaderMaterial({ uniforms: this.u, side: T.BackSide, depthWrite: false, depthTest: false, fog: false, vertexShader: 'varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}', fragmentShader: SKY_F });
     this.mesh = new T.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = -1000; scene.add(this.mesh);
     this.envScene = new T.Scene(); this.envMesh = new T.Mesh(g, this.mat.clone()); this.envMesh.material.uniforms = { ...this.u, uEnv: { value: 1 } }; this.envMesh.material.vertexShader = 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position*50.,1.);}'; this.envMesh.frustumCulled = false; this.envScene.add(this.envMesh);
@@ -183,13 +191,15 @@ class Sky {
     const low = smooth(.55, .02, el), t = w.tint && w.tint !== '#ffffff' ? C(w.tint) : null, ov = clamp((w.cloud - .7) / .3, 0, 1);
     let top = mixc(mixc(C('#0f57c8'), C('#2f55a0'), low), C('#050914'), night), hor = mixc(mixc(C('#a5d3f2'), C('#ffb070'), low * low), C('#141f38'), night), sc = mixc(mixc(C('#fff3dd'), C('#ff9a4d'), low), C('#a9c1ff'), night);
     const grey = mixc(C('#b9c3cb'), C('#1b212b'), night); top.lerp(grey, ov * .75); hor.lerp(grey, ov * .55 + w.haze * .1); top.lerp(hor, w.haze * .2);
+    const Q = G.SKIES[w.sky] || {}, F = Q.fx || {}, U = this.u; if (Q.pal) { top.lerp(C(Q.pal[0]), .94); hor.lerp(C(Q.pal[1]), .94); sc.lerp(C(Q.pal[2]), .9); }
+    { const M = F.moon, v4 = (u, a) => { if (!a) return u.value.set(0, 0, 0, 0); const c = C(a[0]); u.value.set(c.r, c.g, c.b, a[2]); }; if (M) { const e = M[4] * D2R, z = (M[3] + (w.sunAngle || 0)) * D2R; U.uMoon.value.set(Math.sin(z) * Math.cos(e), Math.sin(e), Math.cos(z) * Math.cos(e), M[0]); U.uMoonC.value.copy(C(M[1])); U.uMoonK.value = M[2]; } else U.uMoon.value.set(0, 1, 0, 0); v4(U.uAur, F.aur); if (F.aur) U.uAur2.value.copy(C(F.aur[1])); v4(U.uNeb, F.neb); if (F.neb) U.uNeb2.value.copy(C(F.neb[1])); U.uBow.value = F.bow || 0; }
     if (t) { top.multiply(t); hor.multiply(t); }
     this.u.uTop.value.copy(top); this.u.uHor.value.copy(hor); this.u.uGnd.value.copy(hor).multiplyScalar(.42); this.u.uSunC.value.copy(sc).multiplyScalar(night > .5 ? .25 : 1.25 - ov * .7);
-    this.u.uCloud.value = w.cloud; this.u.uStar.value = night * (1 - ov); if (night > .5) d = new V3(.45, .72, .4).normalize();
+    this.u.uCloud.value = w.cloud; this.u.uStar.value = Math.max(night, F.stars ? 1 : 0) * (F.stars ?? 1) * (1 - ov); if (night > .5) d = new V3(.45, .72, .4).normalize();
     this.u.uSun.value.copy(d); this.dir.copy(d); this.u.uDisc.value = night > .5 ? 14 : 26 * (1 - ov);
     this.sun.color.copy(sc); if (t) this.sun.color.multiply(C(w.tint).lerp(C('#fff'), .5)); this.sun.intensity = (night > .5 ? .55 : lerp(3.4, 2.4, low) * (1 - ov * .72)) * (w.sun ?? 1);
     this.hemi.color.copy(top).lerp(hor, .4); this.hemi.groundColor.copy(hor).multiplyScalar(.5); this.hemi.intensity = night > .5 ? .55 : .25;
-    const old = this.rt; this.rt = this.pm.fromScene(this.envScene, 0, .1, 100); this.scene.environment = this.rt.texture; this.scene.environmentIntensity = (night > .5 ? 1.5 : .62 + ov * .35) * (w.ambient ?? 1); old && old.dispose();
+    const old = this.rt; this.rt = this.pm.fromScene(this.envScene, 0, .1, 100); this.scene.environment = this.rt.texture; this.scene.environmentIntensity = (night > .5 ? 1.5 : .62 + ov * .35) * (w.ambient ?? 1) * (F.amb || 1); if (F.amb > 1.5) this.hemi.color.lerp(C('#ffffff'), .35), this.hemi.intensity = .7; old && old.dispose();
     this.fog = hor.clone().lerp(top, .12); const f = this.scene.fog || (this.scene.fog = new T.FogExp2(0, 0)); f.color.copy(this.fog); f.density = (w.fog ?? .3) * .011 * (1 + w.haze);
   }
   follow(p) { const s = this.ext * 2 / this.sun.shadow.mapSize.x; const m = this._m || (this._m = new T.Matrix4()), q = this._q || (this._q = new T.Quaternion()); m.lookAt(this.dir, new V3(), new V3(0, 1, 0)); q.setFromRotationMatrix(m); const l = p.clone().applyQuaternion(q.clone().invert()); l.x = Math.round(l.x / s) * s; l.y = Math.round(l.y / s) * s; l.applyQuaternion(q); this.sun.target.position.copy(l); this.sun.position.copy(l).addScaledVector(this.dir, 130); this.sun.target.updateMatrixWorld(); }
