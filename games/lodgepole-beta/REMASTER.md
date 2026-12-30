@@ -163,3 +163,10 @@ A long play session by a person, how hard the nights feel, sound, a controller, 
 - Rain and heavy cloud take the sun away: grey light, no orange clouds in the rain (`climate.js`)
 - Night picture opens up a little more, the way eyes do; snow glares less
 - Costs 2 to 3% of drawing time with effects off, against 0.13 in the same views
+
+## 0.15: realism, pass 2 of 6: ground
+- Meadows: three quarters more blades of grass for about the same number of triangles (fewer bends per blade, more blades per tuft, `flora.js`). Thin grass on gravel and under trees is no longer black at the foot
+- Between the blades there are old stalks lying across each other, darker where the grass stands thick (`world.js`)
+- Forest floor: needles and litter close up, darker earth. Paths: pebbles and grit
+- Rain: earth goes dark, water stands only in the low places and mirrors the sky there
+- A dark wet band along the edge of the lake

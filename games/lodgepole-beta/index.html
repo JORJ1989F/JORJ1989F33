@@ -16,14 +16,14 @@ var B=window.Box={x:0,y:0,w:innerWidth,h:innerHeight,mode:F[s.win]?s.win:'bit',
 Object.defineProperty(window,'boxW',{get:function(){return B.w}});Object.defineProperty(window,'boxH',{get:function(){return B.h}});
 B.apply();addEventListener('resize',B.apply,true);document.addEventListener('fullscreenchange',function(){B.apply();dispatchEvent(new Event('resize'))});
 if(s.tier==='off')window.PopLook=Object.assign({on:0},window.PopLook||{});})()</script>
-<script src="../shared/stamp.js" data-updated="2026-12-30 01:06 ET" defer></script><script src="../shared/rumble.js"></script>
+<script src="../shared/stamp.js" data-updated="2026-12-30 05:16 ET" defer></script><script src="../shared/rumble.js"></script>
 <script src="../shared/pop.js" data-pop='{"back":0.08,"calm":0.08,"lift":0.10,"sat":0.02}'></script><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
 <title>Green Hill Beta</title>
 <link rel="icon" href="art/icon.png">
 <meta name="claude:search" content="Green Hill Beta is a first-person wilderness survival game in realistic 3D. You live in a ten-by-ten log cabin in the mountains with a dog named Tick, through spring, summer, autumn and winter. You chop wood, hunt, fish, cook, craft, keep warm and keep your spirits up. Similar to Green Hell and The Long Dark, with 4K output, day and night, weather and a free roam mode.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="Produced by Jack Orville Rose Jr">
-<meta name="version" content="0.14">
+<meta name="version" content="0.15">
 <style>
 @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}@font-face{font-family:"Kalam";font-weight:400;font-display:swap;src:url(fonts/kalam-latin-400-normal.woff2) format("woff2")}
 :root{--ink:#f2f1e8;--dim:#b9bfae;--pine:#111a11;--pine2:#1c281b;--line:#ffffff24;--red:#d9482f;--page:#dfe4d6;--pageink:#1d2a1c;color-scheme:dark}
