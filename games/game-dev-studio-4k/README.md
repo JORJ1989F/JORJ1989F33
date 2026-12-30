@@ -6,7 +6,7 @@ A 3D game maker that runs in the browser and draws at up to 3840 × 2160. Place 
 
 ## What is in it
 
-3,142 models, 54 materials, 62 skies, 49 abilities, 29 rule events and 150 rule actions, 10 ways to play, 8 sample games and 8 ready-made maps. Games can have several levels.
+3,662 models, 54 materials, 62 skies, 53 abilities, 33 rule events and 150 rule actions, 10 ways to play, 12 sample games and 8 ready-made maps. Games can have several levels.
 
 ## Colors, textures and variants
 
@@ -15,6 +15,22 @@ Pick any model, character, enemy or vehicle, then change the color or texture of
 ## Blank maps, land and skies
 
 Start with a blank map of any of 40 kinds of ground, from savanna to the Moon: flat, hilly, an island in the sea, or floating in the sky. There are 200 land pieces to build with, five shapes for each kind of ground, and 62 skies with moons, planets, northern lights, nebulas and rainbows. Moons, planets and lights also show in web and Godot exports.
+
+## Platform fighter
+
+Give any character the "Platform fighter" ability and the game becomes a fight for up to eight. Damage counts up in percent, and the higher it is, the farther a hit sends you. Shields, dodges, throws, charged hits, ledge hangs, double jumps, platforms you can jump through, lives, teams, nine computer levels, two players on one keyboard or two controllers.
+
+There are 500 moves (50 techniques in 10 styles) and 16 move buttons per fighter, so you can mix your own set. There are 500 fighters in 50 kinds, each with its own name, look, weight, speed and moves. Start from "Platform fighter template" or play "Skybreak Clash".
+
+Player 1: A D to run, W up, S down, Space to jump, J to attack (hold it for a strong hit), K special, L shield, U throw. Player 2: arrows, 0 to jump, 1 attack, 2 special, 3 shield on the number pad, M to throw.
+
+## Kart racing
+
+"New kart race" in the Games window builds a race on any of 50 tracks: pick the track, one of 48 racers, the rivals and the laps. There are 16 karts, and any character in the studio can drive any of them. Hold drift through a bend and let go for a boost, ride in another kart's wind, time the start, and drive through item boxes for one of 50 pickups: seekers, bombs, oil, glue, soap, a black hole, a rocket ride, a giant kart, a bubble shield, a mirror spell and more. The farther back you are, the stronger they get. Rivals use them too.
+
+Everything is an ability you can change ("Kart racer" and "Item box"), and a track is a normal road you can redraw. Start from "Kart racing template" or play the four-race "Pickup Grand Prix".
+
+Keys: W S to go and brake, A D to steer, hold Space to drift, E to use a pickup, S with E to throw it behind you. Controllers work too.
 
 ## Level generator
 
