@@ -31,7 +31,7 @@ float mtShade(vec3 p){return smoothstep(-14.,26.,p.y-texture(uHz,p.xz/12288.+.5)
 float treeShade(vec3 p,float hh,float D){float k=smoothstep(38.,54.,D)*step(max(abs(p.x-512.)-512.,abs(p.z)),506.);if(k<=0.)return 1.;vec2 d=uLightDir.xz/max(uLightDir.y,.07);float dl=length(d),s=0.,ld=clamp(log2(dl*1.5),0.,4.),q=mix(1.,.42,ld*.25);for(int i=0;i<6;i++){float h=.9+float(i)*2.5,H=(hh+h)/15.;if(H>1.)break;float th=.80*(1.-(1.-H)*(1.-H))*q;float c=textureLod(uCanopy,(p.xz+d*h)*vec2(.00048828125,.0009765625)+vec2(.25,.5),ld).r;s=max(s,smoothstep(th-.09,th+.15,c)*(hh>.6?smoothstep(2.4,4.6,dl*h):1.));}return 1.-s*k*.88;}
 float cloudShade(vec3 p){vec2 q=(p.xz+uLightDir.xz/max(uLightDir.y,.15)*1500.)/5200.+uCloudOff*.35;float n=texture(uNoise,q).r*.7+texture(uNoise,q*3.1).r*.3;float c=smoothstep(.62-uCover*.42,.78-uCover*.36,n)*smoothstep(.02,.25,uCover);return (1.-c*.82)*mtShade(p)*step(-60.,p.y);}
 vec3 fogIt(vec3 c,vec3 p){vec3 d=p-cameraPosition;float L=length(d);if(cameraPosition.y<-60.)return c*exp(-L*.035);d/=max(L,1e-4);float b=uFog.y,h=exp(-b*max(cameraPosition.y-uFog.z,-20.)),t=d.y*b*L;float I=h*L*(abs(t)>1e-3?(1.-exp(-t))/t:1.);
- vec3 T=exp(-(uFog.x*I+uFog.w*L*vec3(.60,.86,1.26)));vec3 s=texture(uSky,skyUV(normalize(vec3(d.x,max(d.y,0.)+.035,d.z)))).rgb;
+ vec3 T=exp(-(uFog.x*I+uFog.w*L*vec3(.60,.86,1.26)));vec3 s=texture(uSky,skyUV(normalize(vec3(d.x,max(d.y,0.)+.035,d.z)))).rgb;{float sl=dot(s,vec3(.25,.6,.15));s=mix(s,sl*vec3(.90,1.,1.16),.55);}
  float g=max(dot(d,uLightDir),0.);s+=uSunCol*(.014+.045*pow(g,8.))*(1.-T.g);return c*T+s*(1.-T);}
 `;
 export { COMMON };

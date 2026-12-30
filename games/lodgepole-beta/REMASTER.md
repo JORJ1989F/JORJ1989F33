@@ -170,3 +170,8 @@ A long play session by a person, how hard the nights feel, sound, a controller, 
 - Forest floor: needles and litter close up, darker earth. Paths: pebbles and grit
 - Rain: earth goes dark, water stands only in the low places and mirrors the sky there
 - A dark wet band along the edge of the lake
+
+## 0.16: realism, pass 3 of 6: trees
+- Boughs have gaps and ragged ends, so sky shows through a crown and no bough is one solid shape. Needles vary light and dark, new growth is paler at the tips, and old needles brown deep inside (`RAG`, `leafF` in `flora.js`)
+- Trees of one kind are broad or narrow and greener or duller from one to the next, near and far
+- Far forest and hills are grey-blue and not bright blue (`fogIt` in `gfx.js`)
