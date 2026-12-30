@@ -23,7 +23,7 @@ export class Fire { // logs plus flames plus smoke and sparks
 }
 export class Weather { // rain streaks, snowflakes, drifting leaves; wraps around the camera
   constructor(scene) {
-    const mk = (n, R, H, kind) => { const g = quad(); const o = new Float32Array(n * 4), r = rng(kind * 31 + 5); for (let i = 0; i < n * 4; i++) o[i] = r(); g.setAttribute('o', new THREE.InstancedBufferAttribute(o, 4)); g.instanceCount = 0; const u = { ...U, uAmt: { value: 0 }, uT: { value: 0 }, uOff: { value: new THREE.Vector3() } }; const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: u, defines: { K: kind }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, vertexShader: COMMON + `attribute vec4 o;uniform float uT;uniform vec3 uOff;varying vec2 u;varying float vA,vR;varying vec3 vWP,vL;void main(){u=position.xy;vR=o.w;vec3 B=vec3(${R}.*2.,${H}.,${R}.*2.);vec3 p=o.xyz*B+uOff*(.8+.4*o.w);
+    const mk = (n, R, H, kind) => { const g = quad(); const o = new Float32Array(n * 4), r = rng(kind * 31 + 5); for (let i = 0; i < n * 4; i++) o[i] = r(); g.setAttribute('o', new THREE.InstancedBufferAttribute(o, 4)); g.instanceCount = 0; const u = { ...U, uAmt: { value: 0 }, uT: { value: 0 }, uOff: { value: new THREE.Vector3() } }; const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: u, defines: { K: kind }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, vertexShader: COMMON + `attribute vec4 o;uniform highp sampler2D uHgt;uniform float uT;uniform vec3 uOff;varying vec2 u;varying float vA,vR;varying vec3 vWP,vL;void main(){u=position.xy;vR=o.w;vec3 B=vec3(${R}.*2.,${H}.,${R}.*2.);vec3 p=o.xyz*B+uOff*(.8+.4*o.w);
 #if K==1
 p.xz+=vec2(sin(uT*1.1+o.w*40.),cos(uT*.9+o.x*40.))*.35;
 #elif K==2
@@ -32,7 +32,9 @@ p.xz+=vec2(sin(uT*1.6+o.w*40.),cos(uT*1.3+o.x*40.))*.55;
 vec3 c=cameraPosition-vec3(${R}.,${H}.*.45,${R}.);p=mod(p-c,B)+c;vWP=p;vec3 d=p-cameraPosition;float L=length(d);vA=smoothstep(${R}.,${R}.*.55,L)*smoothstep(.25,.9,L);if(p.y<uCabB.w+.4){vec2 q=p.xz-uCab.xy;q=vec2(uCab.z*q.x-uCab.w*q.y,uCab.w*q.x+uCab.z*q.y);if(abs(q.x)<2.3&&q.y<4.4&&q.y>-2.4)vA=0.;}
 vL=textureLod(uSky,vec2(.5,.93),0.).rgb*1.1+uSunCol*.18*cloudShade(p);
 #if K==0
-vec3 v=normalize(vec3(uWind.x*uWind.z*.22,-1.,uWind.y*uWind.z*.22));vec3 s=normalize(cross(v,d));p+=s*position.x*.0042*(1.+L*.06)+v*position.y*.26;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+vec3 v=normalize(vec3(uWind.x*uWind.z*.22,-1.,uWind.y*uWind.z*.22));vec3 s=normalize(cross(v,d));p+=s*position.x*.0027*(1.+L*.10)+v*position.y*(.09+.10*o.w);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+#elif K==3
+float ph=fract(uT*3.1+o.w*9.),cy=floor(uT*3.1+o.w*9.);p.xz=mod(o.xz*B.xz+fract(sin(vec2(cy*1.7+o.x*31.,cy*2.3+o.z*47.))*437.5)*B.xz-c.xz,B.xz)+c.xz;vec2 hi=clamp(p.xz+512.,vec2(0.),vec2(2046.99,1022.99));p.y=texelFetch(uHgt,ivec2(hi+.5),0).r;d=p-cameraPosition;L=length(d);vA=smoothstep(9.,4.,L)*(1.-ph)*step(.02,p.y);{vec2 q=p.xz-uCab.xy;q=vec2(uCab.z*q.x-uCab.w*q.y,uCab.w*q.x+uCab.z*q.y);if(abs(q.x)<2.5&&q.y<4.4&&q.y>-2.6)vA=0.;}vR=ph;vec4 mv=viewMatrix*vec4(p,1.);mv.xy+=vec2(position.x,position.y*.8+.7)*(.010+.034*ph);gl_Position=projectionMatrix*mv;
 #elif K==1
 vec4 mv=viewMatrix*vec4(p,1.);mv.xy+=position.xy*(.009+.014*o.w)*(1.+L*.03);gl_Position=projectionMatrix*mv;
 #else
@@ -40,14 +42,16 @@ float a=uT*(1.5+o.w*2.)+o.x*20.,b=uT*(1.2+o.y*2.)+o.z*20.;vec3 X=vec3(cos(a),sin
 #endif
 if(vA<.01)gl_Position=vec4(2.,2.,2.,1.);}`, fragmentShader: COMMON + `varying vec2 u;varying float vA,vR;varying vec3 vWP,vL;uniform vec3 uLeaf;void main(){
 #if K==0
-float a=(1.-abs(u.x))*(1.-u.y*u.y)*.42*vA;vec3 c=vL*1.45;
+float a=(1.-abs(u.x))*(1.-u.y*u.y)*(.34+.34*vR)*vA;vec3 c=vL*1.35;
+#elif K==3
+float r=length(u*vec2(1.,.9)+vec2(0.,.75)),a=(smoothstep(.22,.0,abs(r-1.15+.3*vR))*(.35+.65*step(.2,sin(atan(u.x,u.y+.9)*17.)))+smoothstep(.35,.0,length(u+vec2(0.,.8)))*.5)*.55*vA;vec3 c=vL*1.5;
 #elif K==1
 float a=smoothstep(1.,.25,length(u))*.85*vA;vec3 c=vL*1.45;
 #else
 float e=length(u*vec2(1.15,1.));if(e>.95)discard;float a=step(.02,vA);vec3 c=uLeaf*(.6+.6*vR)*vL*.8*(1.-.25*smoothstep(.06,.0,abs(u.x)));
 #endif
 c=fogIt(c,vWP);gl_FragColor=vec4(c*a,a);}` })); m.frustumCulled = false; m.renderOrder = 35; m.visible = false; scene.add(m); return { m, g, u, n }; };
-    this.rain = mk(5200, 14, 13, 0); this.snow = mk(9500, 13, 12, 1); this.leaf = mk(420, 16, 9, 2);
+    this.rain = mk(9000, 14, 13, 0); this.spl = mk(1500, 9, 4, 3); this.snow = mk(9500, 13, 12, 1); this.leaf = mk(420, 16, 9, 2);
   }
-  update(dt, rain, snow, leaves) { const w = U.uWind.value; const s = (q, a, vy, wk) => { q.m.visible = a > .01; q.g.instanceCount = Math.round(q.n * clamp(a)); q.u.uT.value += dt; const o = q.u.uOff.value; o.y -= vy * dt; o.x += w.x * w.z * wk * dt; o.z += w.y * w.z * wk * dt; }; s(this.rain, rain, 9.5, 2.1); s(this.snow, snow, 1.15 + snow * .5, 2.2); s(this.leaf, leaves * (.35 + w.z), .75, 1.5); }
+  update(dt, rain, snow, leaves) { const w = U.uWind.value; const s = (q, a, vy, wk) => { q.m.visible = a > .01; q.g.instanceCount = Math.round(q.n * clamp(a)); q.u.uT.value += dt; const o = q.u.uOff.value; o.y -= vy * dt; o.x += w.x * w.z * wk * dt; o.z += w.y * w.z * wk * dt; }; s(this.rain, rain, 9.5, 2.1); s(this.spl, rain, 0, 0); s(this.snow, snow, 1.15 + snow * .5, 2.2); s(this.leaf, leaves * (.35 + w.z), .75, 1.5); }
 }

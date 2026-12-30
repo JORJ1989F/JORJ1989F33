@@ -175,3 +175,9 @@ A long play session by a person, how hard the nights feel, sound, a controller, 
 - Boughs have gaps and ragged ends, so sky shows through a crown and no bough is one solid shape. Needles vary light and dark, new growth is paler at the tips, and old needles brown deep inside (`RAG`, `leafF` in `flora.js`)
 - Trees of one kind are broad or narrow and greener or duller from one to the next, near and far
 - Far forest and hills are grey-blue and not bright blue (`fogIt` in `gfx.js`)
+
+## 0.17: realism, pass 4 of 6: water and weather
+- Lakes: calmer waves that no longer line up into tiles, and the far shore, the mountains and the sky lie soft on the water even with effects off (`world.js`)
+- Rain: finer, more of it, with splashes on the ground and rings in the puddles (`fx.js`, `world.js`)
+- Snow and rain skies are grey and not brown, with no sun showing through; a snowy day is bright
+- Clouds: a sharper map for the same work each frame, and frayed edges (`gfx.js`)

@@ -12,14 +12,14 @@ export const U = {
   uFog: { value: new THREE.Vector4(.0002, .03, 0, 1 / 9000) }, uCover: { value: .3 }, uCloudOff: { value: new THREE.Vector2() },
   uCab: { value: new THREE.Vector4(0, 0, 1, 0) }, uCabB: { value: new THREE.Vector4(2.6, 0, 2.1, 3) },
   uWin: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] },
-  uPIn: { value: [1, 0, .5] }, uNoise: { value: null }, uHz: { value: null }, uWinG: { value: new THREE.Vector3() }, uCanopy: { value: null }, uEnvI: { value: 1 }, uHgt: { value: null }, uYear: { value: 1 }, uSet: { value: 0 },
+  uPIn: { value: [1, 0, .5] }, uNoise: { value: null }, uHz: { value: null }, uWinG: { value: new THREE.Vector3() }, uCanopy: { value: null }, uEnvI: { value: 1 }, uHgt: { value: null }, uYear: { value: 1 }, uSet: { value: 0 }, uRn: { value: 0 },
   uBp: { value: [0, 0, 0].map(() => new THREE.Vector4(0, -50, 0, 0)) }, uBc: { value: [0, 0, 0].map(() => new THREE.Vector3()) }, uSb: { value: new THREE.Vector3() }, // where the lamps and fires are, what they give, and the sunlight coming back up off the ground
   uGrassA: { value: new THREE.Color() }, uGrassB: { value: new THREE.Color() }, uDry: { value: 0 }, uLeaf: { value: new THREE.Color() }, uLeafAmt: { value: 1 }, uGreen: { value: new THREE.Color(1, 1, 1) },
 };
 
 const COMMON = /* glsl */`
 #define GHC
-uniform float uTime,uWet,uCover,uEnvI,uYear,uSet; uniform vec4 uWind,uSnow,uFog,uCab,uCabB,uWin[3]; uniform vec3 uSunDir,uSunCol,uLightDir; uniform vec2 uCloudOff; uniform sampler2D uSky,uNoise,uCanopy,uHz; uniform float uPIn[3]; uniform vec3 uWinG; uniform vec4 uRmA[4],uRmB[4],uBp[3]; uniform vec3 uBc[3],uSb;
+uniform float uTime,uWet,uCover,uEnvI,uYear,uSet,uRn; uniform vec4 uWind,uSnow,uFog,uCab,uCabB,uWin[3]; uniform vec3 uSunDir,uSunCol,uLightDir; uniform vec2 uCloudOff; uniform sampler2D uSky,uNoise,uCanopy,uHz; uniform float uPIn[3]; uniform vec3 uWinG; uniform vec4 uRmA[4],uRmB[4],uBp[3]; uniform vec3 uBc[3],uSb;
 float roomIn(vec3 p){float r=0.;for(int i=0;i<4;i++){vec2 q=p.xz-uRmA[i].xy;q=vec2(uRmA[i].z*q.x-uRmA[i].w*q.y,uRmA[i].w*q.x+uRmA[i].z*q.y);vec2 e=uRmB[i].xy-abs(q);r=max(r,smoothstep(-.02,.35,min(e.x,e.y))*step(uRmB[i].z,p.y)*step(p.y,uRmB[i].w));}return r;}
 
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
@@ -31,7 +31,7 @@ float mtShade(vec3 p){return smoothstep(-14.,26.,p.y-texture(uHz,p.xz/12288.+.5)
 float treeShade(vec3 p,float hh,float D){float k=smoothstep(38.,54.,D)*step(max(abs(p.x-512.)-512.,abs(p.z)),506.);if(k<=0.)return 1.;vec2 d=uLightDir.xz/max(uLightDir.y,.07);float dl=length(d),s=0.,ld=clamp(log2(dl*1.5),0.,4.),q=mix(1.,.42,ld*.25);for(int i=0;i<6;i++){float h=.9+float(i)*2.5,H=(hh+h)/15.;if(H>1.)break;float th=.80*(1.-(1.-H)*(1.-H))*q;float c=textureLod(uCanopy,(p.xz+d*h)*vec2(.00048828125,.0009765625)+vec2(.25,.5),ld).r;s=max(s,smoothstep(th-.09,th+.15,c)*(hh>.6?smoothstep(2.4,4.6,dl*h):1.));}return 1.-s*k*.88;}
 float cloudShade(vec3 p){vec2 q=(p.xz+uLightDir.xz/max(uLightDir.y,.15)*1500.)/5200.+uCloudOff*.35;float n=texture(uNoise,q).r*.7+texture(uNoise,q*3.1).r*.3;float c=smoothstep(.62-uCover*.42,.78-uCover*.36,n)*smoothstep(.02,.25,uCover);return (1.-c*.82)*mtShade(p)*step(-60.,p.y);}
 vec3 fogIt(vec3 c,vec3 p){vec3 d=p-cameraPosition;float L=length(d);if(cameraPosition.y<-60.)return c*exp(-L*.035);d/=max(L,1e-4);float b=uFog.y,h=exp(-b*max(cameraPosition.y-uFog.z,-20.)),t=d.y*b*L;float I=h*L*(abs(t)>1e-3?(1.-exp(-t))/t:1.);
- vec3 T=exp(-(uFog.x*I+uFog.w*L*vec3(.60,.86,1.26)));vec3 s=texture(uSky,skyUV(normalize(vec3(d.x,max(d.y,0.)+.035,d.z)))).rgb;{float sl=dot(s,vec3(.25,.6,.15));s=mix(s,sl*vec3(.90,1.,1.16),.55);}
+ vec3 T=exp(-(uFog.x*I+uFog.w*L*vec3(.60,.86,1.26)));vec3 s=texture(uSky,skyUV(normalize(vec3(d.x,max(d.y,0.)+.035,d.z)))).rgb;{float sl=dot(s,vec3(.25,.6,.15));s=mix(s,sl*vec3(.92,1.,1.13),.72);}
  float g=max(dot(d,uLightDir),0.);s+=uSunCol*(.014+.045*pow(g,8.))*(1.-T.g);return c*T+s*(1.-T);}
 `;
 export { COMMON };
@@ -160,10 +160,11 @@ vec3 bow(vec3 d,vec3 c){if(uRb<=0.||uSunDir.y<=0.)return c;float a=acos(clamp(-d
 void main(){vec3 d=normalize(vD);vec3 c=textureLod(uSky,skyUV(d),0.).rgb;float up=smoothstep(-.01,.05,d.y);
  float ms=dot(d,uMoonDir);vec3 mo=vec3(0.);if(ms>.99988){vec3 u=normalize(cross(uMoonDir,vec3(0.,1.,.01))),v=cross(u,uMoonDir);vec2 q=vec2(dot(d,u),dot(d,v))/.01549;float z=sqrt(max(0.,1.-dot(q,q)));vec3 n=vec3(q,z);vec3 L=vec3(sin(uMoonP.x),0.,-cos(uMoonP.x));float l=smoothstep(-.05,.25,dot(n,L));float tx=.62+.55*textureLod(uNoise,q*.11+.3,0.).r-.35*smoothstep(.45,.62,textureLod(uNoise,q*.05+.7,0.).r);mo=vec3(1.,.96,.88)*l*tx*smoothstep(0.,.12,z);}
  vec3 st=(uStar>0.&&d.y>-.02)?stars(d)*uStar*up*(1.-step(.99988,ms)):vec3(0.);
- vec3 sc=vec3(0.);float sd=dot(d,uSunDir);if(uDisc>0.)sc=uSunC*(smoothstep(.999935,.999975,sd)*160.+.35*exp((sd-1.)*2600.)*4.+.06*exp((sd-1.)*180.));
+ vec3 sc=vec3(0.);float sd=dot(d,uSunDir);if(uDisc>0.)sc=uSunC*uDisc*(smoothstep(.999935,.999975,sd)*160.+.35*exp((sd-1.)*2600.)*4.+.06*exp((sd-1.)*180.));
  c+=st+(mo*1.4+sc)*up+(uDisc>0.?aurora(d):vec3(0.));
  if(d.y>0.){vec2 cp=d.xz/(d.y+.22);float ci=textureLod(uNoise,vec2(cp.x*.09+cp.y*.05,cp.y*.30)+uCloudOff*.15,0.).r*.6+textureLod(uNoise,cp*.33+uCloudOff*.2,0.).r*.4;ci=smoothstep(.74-uCi*.34,.98-uCi*.12,ci)*smoothstep(.02,.35,d.y)*uCi;c=mix(c,uSunC*.075+uAmbC*1.1,ci*.62);
-  vec2 q=d.xz/(1.+d.y);vec2 w=(textureLod(uNoise,q*3.+uCloudOff,2.5).rg-.5)*.008;q=(q+w)/1.04*.5+.5;vec4 k=vec4(0.);for(int i=0;i<4;i++){vec2 o=(vec2(i&1,i>>1)-.5)*.0019;k+=mix(textureLod(uA,q+o,0.),textureLod(uB,q+o,0.),uMix)*.25;}
+  vec2 q=d.xz/(1.+d.y);vec2 w=(textureLod(uNoise,q*3.+uCloudOff,2.5).rg-.5)*.008;q=(q+w)/1.04*.5+.5;vec4 k=vec4(0.);for(int i=0;i<4;i++){vec2 o=(vec2(i&1,i>>1)-.5)*.0014;k+=mix(textureLod(uA,q+o,0.),textureLod(uB,q+o,0.),uMix)*.25;}
+  if(d.y>.03){float n1=textureLod(uNoise,q*21.+uCloudOff*5.,0.).g,n2=textureLod(uNoise,q*57.-uCloudOff*9.,0.).r,ed=4.*k.a*(1.-k.a),fr=(n1*.62+n2*.38-.5)*ed*smoothstep(.03,.12,d.y);k.a=clamp(k.a+fr*1.35,0.,1.);k.rg*=1.-fr*1.1+(n2-.5)*.10*(1.-k.a);}
   float ph=.58+.95*pow(max(sd,0.),6.)+(1.9*pow(max(sd,0.),40.)+.7*pow(max(sd,0.),12.))*smoothstep(.05,.9,k.a);vec3 cc=uSunC*k.r*ph*1.02+uAmbC*k.g*1.62;float hz=smoothstep(.02,.20,d.y);vec3 hc=textureLod(uSky,skyUV(normalize(vec3(d.x,.03,d.z))),0.).rgb;c=c*k.a+mix(hc*(1.-k.a),cc,mix(.25,1.,hz));if(uDisc>0.)c=bow(d,c);}
  if(uFogV>0.){vec3 hc=textureLod(uSky,skyUV(normalize(vec3(d.x,max(d.y,0.)+.035,d.z))),0.).rgb;c=mix(c,hc,uFogV*(1.-smoothstep(0.,.75,d.y)*.55));}
  gl_FragColor=vec4(min(c,vec3(60.)),1.);}`;
@@ -172,7 +173,7 @@ void main(){vec3 d=normalize(vD);vec3 c=textureLod(uSky,skyUV(d),0.).rgb;float u
     this.eu = { ...this.su, uDisc: { value: 0 }, uStar: { value: 0 }, uMoonDir: { value: new THREE.Vector3(0, -1, 0) } }; this.envScene = new THREE.Scene(); const ed = mk(this.eu); ed.frustumCulled = false; this.envScene.add(ed);
     this.pm = new THREE.PMREMGenerator(r); this.env = null; this.envT = 99; this.first = 1;
   }
-  setSize(N) { if (this.N === N) return; this.N = N; this.c?.forEach(t => t.dispose()); this.c = [0, 1, 2, 3].map(() => RT(N, N)); this.tile = 0; this.TILES = N > 1800 ? 88 : N > 1100 ? 48 : 32; this.mix = 1; this.blurM.uniforms.uN.value = N; if (this.cloudMat) this.cloudMat.uniforms.uSt.value = N > 1100 ? 60 : 38; }
+  setSize(N) { if (this.N === N) return; this.N = N; this.c?.forEach(t => t.dispose()); this.c = [0, 1, 2, 3].map(() => RT(N, N)); this.tile = 0; this.TILES = N > 1800 ? 88 : N > 1100 ? 64 : 32; this.mix = 1; this.blurM.uniforms.uN.value = N; if (this.cloudMat) this.cloudMat.uniforms.uSt.value = N > 1800 ? 60 : N > 1100 ? 44 : 38; }
   renderLut() { blit(this.r, this.lutMat, this.lut); }
   cloudStep(k = 1) { // progressive cloud map
     const r = this.r, N = this.N, T = this.TILES;
