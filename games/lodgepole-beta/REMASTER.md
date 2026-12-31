@@ -234,3 +234,15 @@ A long play session by a person, how hard the nights feel, sound, a controller, 
 - Every place you look after has a post with a dog's paw on it and a jar with a candle, which burns at night
 - Checked: all 115 jobs done from start to finish by script, a save made and loaded, a save from before 0.22 loaded, the first nights of the story, pictures at Low, High and effects off. A frame takes as long as it did in 0.21.1
 - Not checked: a real controller or phone, how the beat feels in the hand, and a full play-through
+
+## 0.25 Glitch pass, part one
+
+Every person on the hill, every animal, and every place was photographed and looked at, and every place was scanned by script for floating, buried and doubled-up pieces. Fixed so far:
+
+- **Checkerboard trees.** Trees changing between near and far versions were drawn half and half over a 6 to 14 meter band, so a whole ring of them showed as a checkerboard. The band is now about a meter and a half.
+- **Mirror ground** in the quarry, the stone forest and the kettles. The ground shader divided by almost nothing there, which left it wet-smooth and tilted, so clouds, rainbows and the sun showed up in dry gravel.
+- **Mine and bear den.** The brown blob behind the rocks is now a real bank of the same ground, with stones, stalks and slopes you can walk on. Same for the root cellar.
+- **Chimneys, the well, the forge** used chalk-white floating stones. They're rock now, with something solid behind them.
+- **The hotel** had a bed inside the piano. The bed moved.
+- **Floating things** put down: driftwood under the rope bridge, the duck blind bench, picnic benches, bar shelves, the kettles boardwalk, barn stalls, coal under the chute, loose stones at the cave mouths. Stairs have sides. The telescope has a mount.
+- **Flickering surfaces** at the runoff shack and the observatory door.
