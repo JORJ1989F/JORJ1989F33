@@ -252,7 +252,7 @@ Every person on the hill, every animal, and every place was photographed and loo
 - **Twenty more traps** (`js/traps.js`), in the notebook under Build, next to the deadfall and the steel trap: flat-stone trap, squirrel pole, hollow-log trap, box trap, wire cage, cubby set, mouse bucket, stick pyramid, basket and cord, spring pole, foot loop, drag snare, covered pit, staked pit, drop net, swinging log, bear deadfall, fence and pen, bank set, fish corral.
 - Each one has its own animals, its own bait and its own place to go. Squirrel poles want trees, the bank set wants the water's edge, the fish corral wants shallow creek, pits want a shovel.
 - What you caught is really in there. Live traps let you take it or let it go. A foot loop holds something angry. A drag snare gets dragged off and you follow the marks. The basket only works if you're holding the cord.
-- Hill people can walk into eight of them. So can you. Crouch to go around your own.
+- Hill people can walk into seven of them, and you can walk into six. Crouch to go around your own.
 - The notebook counts how many kinds have paid off, with something at 5, 10 and 20.
 - **More glitch fixes:** the runoff ponds had zigzag shorelines, the sawdust at the mill looked like boulders.
 - Tested by script: all twenty built, baited, sprung, emptied, reset, saved and loaded; an animal, a hill person and the player walked into every one that can take them.
