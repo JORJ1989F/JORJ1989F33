@@ -221,3 +221,10 @@ A long play session by a person, how hard the nights feel, sound, a controller, 
 - Tick digs next to you when you dig, and lies down when you sit. Now and then he finds something
 - Cabin jobs from the journal are done with your hands too, not in the blink of a menu
 - Fixed: if you went to Station 9 before Tick was home, Wren talked on the radio as if she were still at her desk. Now she says where she is
+
+## 0.23: chopping, cooking, fishing, darts
+- **Splitting logs** runs on: press again as each log comes apart and the swing gets quicker. Three clean in a row and every log gives one more. The halves fly off and land in the yard
+- **Felling**: hit the same cut and each swing goes twice as deep (5 swings where it took 8). The tree starts to creak before it goes
+- **Cooking**: turn the meat when it browns, and take food off when it is just right. It does you more good and it lifts your spirits. Leave it and it is only food
+- **Fishing**: strike fast when he bites and he starts tired. Turn away from where he is running and he tires faster. A fish near the top of its kind gets its name put up
+- **Darts** at the roadhouse are three real throws, with a score and a best

@@ -1,13 +1,14 @@
 // Working with your hands. Anything that takes time has a motion, a sound and a beat to it. Mixed into Game.
 // Produced by Jack Orville Rose Jr
-import { clamp, lerp, V } from './util.js';
+import * as THREE from 'three';
+import { clamp, V } from './util.js';
 import { U } from './gfx.js';
 import { height } from './world.js';
 const R = Math.random;
 // per: seconds a stroke takes; tool: what you hold for it; an: the swing; mv: what bare hands do
 const K = {
   axe: { per: .84, tool: 'axe', an: 'chop' }, tap: { per: .62, tool: 'axe', an: 'tap' }, knife: { per: .60, tool: 'knife', an: 'slash' }, dig: { per: .92, tool: 'shovel', an: 'thrust', mv: 'scoop' },
-  rub: { per: .66, mv: 'rub' }, haul: { per: .80, mv: 'haul' }, crank: { per: .72, mv: 'crank' }, search: { per: .74, mv: 'search' }, wash: { per: .78, mv: 'scoop' }, quiet: { per: 0 }
+  rub: { per: .66, mv: 'rub' }, haul: { per: .80, mv: 'haul' }, crank: { per: .72, mv: 'crank' }, search: { per: .74, mv: 'search' }, dart: { per: 1.15 }, wash: { per: .78, mv: 'scoop' }, quiet: { per: 0 }
 };
 const KIND = [
   ['quiet', /^(Sit|Watch|Listen|Read|Study|Soak|Sleep|Stand|Wait|Say|Look (through|over|out|at the)|Lie|Rest|Do a fire|Find Saturn|Smell|Put your hand|Hold|Notice|Count|Call|Blow|Flash|Whistle|Talk|Play|Have|Eat|Drink|Get your arms|Work out|Join|Stay|Draw|Make a real pot|Dip|Whisper|Pass her|Give|Leave|Run (a batch|up)|Unfold|Set out|Light|Try the plane|Join|Ring|Sit up|Boil|Get (under|down|in\b)|Keep)/],
@@ -27,16 +28,16 @@ export const Hands = {
   begin(a) {
     const act = this.act = { l: a.l, t: a.t, T: a.t, f: a.f, p: this.pl.pos.clone(), h: a.h || 0, job: a.job, at: a.at || this.tgtP }; if (this.flash?.on || a.t < 1.1 && !a.h) { if (!this.flash?.on && a.t >= .45 && kindOf(a.l) !== 'quiet') this.pl.reach(a.t + .1); return; }
     let k = a.k || kindOf(a.l), S = K[k]; const w = act.w = { k, i: 0, clean: 0, run: 0, hit: 0, ph: 0, best: 0 }; if (act.h) act.t = act.T = Math.max(act.T, 2.6 + Math.min(act.h, 4) * .8);
-    if (k === 'quiet') { w.n = 0; } else { w.n = Math.max(2, Math.round(act.T / S.per)); w.per = act.T / w.n; const tl = S.tool === 'shovel' && !this.has('shovel') ? null : S.tool; if (tl && (this.has(tl) || this.free) && !this.pl.ride) { w.tool = tl; const now = this.pl.next ?? this.pl.tool; this.wBack = this.wBack ?? now; this.wWait = .4; if (now !== tl) this.pl.equip(tl); } else w.mv = S.mv || (k === 'knife' ? 'rub' : 'haul'); }
+    if (k === 'quiet') { w.n = 0; } else { w.n = Math.max(2, Math.round(act.T / S.per)); w.per = act.T / w.n; const tl = S.tool === 'shovel' && !this.has('shovel') ? null : S.tool; if (tl && (this.has(tl) || this.free) && !this.pl.ride) { w.tool = tl; const now = this.pl.next ?? this.pl.tool; this.wBack = this.wBack ?? now; this.wWait = .4; if (now !== tl) this.pl.equip(tl); } else if (k !== 'dart') w.mv = S.mv || (k === 'knife' ? 'rub' : 'haul'); }
     const at = act.at; this.pl.stoop = at && at.y < this.pl.pos.y + .75 && k !== 'quiet' && !this.pl.ride ? 1 : 0; const T = this.tick; if (act.T > 2.2 && T && !T.away && !T.down && T.mode === 'follow' && T.camD < 16 && !this.pl.ride) { T.helpT = act.T + .6; T.helpK = k === 'dig' ? 'dig' : k === 'quiet' ? 'lie' : 'watch'; T.helpP = at ? at.clone() : null; }
   },
   // the player taps the key as the stroke lands
   beat() {
-    const w = this.act?.w; if (!w || !w.n || w.tapped === w.i || w.i >= w.n) return; w.tapped = w.i; const off = (w.ph - .5) * w.per; if (Math.abs(off) < .15) { w.clean++; w.run++; w.best = Math.max(w.best, w.run); w.good = .5; this.act.t -= Math.min(.22, this.act.t * .2); const f = 330 * 2 ** (SC[Math.min(7, w.run - 1)] / 12); this.snd.tn(.11, f, f * .99, .075, { type: 'triangle', rev: .4 }); this.pl.trauma = Math.max(this.pl.trauma, .12); } else { w.run = 0; w.bad = .3; this.snd.nz(.04, 'lowpass', 700, 300, 1, .10); }
+    const w = this.act?.w; if (!w || !w.n || w.tapped === w.i || w.i >= w.n) return; w.tapped = w.i; const off = (w.ph - .5) * w.per; if (w.k === 'dart') { w.aim = Math.abs(off); w.good = w.aim < .07 ? .5 : 0; w.bad = w.aim > .16 ? .3 : 0; if (off > 0 && w.done === w.i) this.dart(w); return; } if (Math.abs(off) < .15) { w.clean++; w.run++; w.best = Math.max(w.best, w.run); w.good = .5; this.act.t -= Math.min(.22, this.act.t * .2); const f = 330 * 2 ** (SC[Math.min(7, w.run - 1)] / 12); this.snd.tn(.11, f, f * .99, .075, { type: 'triangle', rev: .4 }); this.pl.trauma = Math.max(this.pl.trauma, .12); } else { w.run = 0; w.bad = .3; this.snd.nz(.04, 'lowpass', 700, 300, 1, .10); }
     if (!this.flags.beat) { this.flags.beat = true; }
   },
   stroke(k, w) { // what one stroke sounds and looks like
-    const S = this.snd, at = this.act.at, P = this.pl.pos, good = w.good > 0, r = .9 + R() * .2, u = good ? 1.25 : 1; let c = null, n = 5; const o = this.E.cam.position, d = this.E.cam.getWorldDirection(this.dv_ ||= V(0, 0, 0)), q = at || V(o.x + d.x * .8, o.y + d.y * .8 - .2, o.z + d.z * .8);
+    if (k === 'dart') { this.pl.reach(.5); if (w.tapped === w.i) this.dart(w); return; } const S = this.snd, at = this.act.at, P = this.pl.pos, good = w.good > 0, r = .9 + R() * .2, u = good ? 1.25 : 1; let c = null, n = 5; const o = this.E.cam.position, d = this.E.cam.getWorldDirection(this.dv_ ||= V(0, 0, 0)), q = at || V(o.x + d.x * .8, o.y + d.y * .8 - .2, o.z + d.z * .8);
     if (k === 'axe') { S.chop(this.act.l.startsWith('Chip')); c = this.act.l.startsWith('Chip') ? [.8, .9, 1] : [.60, .43, .26]; n = 9; this.pl.trauma = Math.max(this.pl.trauma, .2); }
     else if (k === 'tap') { S.tn(.08, 260 * r, 120, .34 * u, { type: 'triangle', rev: .3 }); S.nz(.05, 'bandpass', 1900 * r, 800, 1.3, .26 * u, { rev: .25 }); c = [.55, .42, .28]; n = 3; }
     else if (k === 'knife') { S.nz(.20, 'bandpass', 1500 * r, 2700, 1.2, .11 * u, { a: .05 }); if (!/dress the/i.test(this.act.l)) { c = [.72, .56, .36]; n = 3; } }
@@ -50,7 +51,9 @@ export const Hands = {
     else if (c) { if (good) n = Math.round(n * 1.6); this.fx.burst(n, () => ({ k: k === 'wash' ? 4 : 2, x: q.x + (R() - .5) * .12, y: q.y + .04, z: q.z + (R() - .5) * .12, vx: -d.x * .9 + (R() - .5) * 2, vy: .9 + R() * 1.7, vz: -d.z * .9 + (R() - .5) * 2, s: .006 + R() * .011, life: .9, r: c[0], g: c[1], b: c[2], a: k === 'wash' ? .7 : 1, gr: 9, vr: k === 'wash' ? 0 : 9, dr: .1 })); }
     this.pl.kick = Math.min(this.pl.kick, -(k === 'axe' || k === 'dig' ? .016 : .006) * u);
   },
+  flowTick(dt) { const f = this.flow; if (!f) return; const w = f.w; f.left -= dt; w.good = Math.max(0, w.good - dt * 2); w.bad = Math.max(0, w.bad - dt * 2); w.ph = clamp(.5 - f.left, -.6, 1); f.t = this.count('log'); if (f.q && this.pl.an <= 0) { this.splitLog(1); return; } if (f.left < -.55 || this.act || this.pl.tool !== 'axe' || f.left < 0 && !this.has('log') && !this.free) this.flow = null; },
   workTick(dt) { // every frame while something is being done
+    this.flowTick(dt);
     const a = this.act, P = this.pl; if (P.wk && !a?.w?.mv) P.wk.on = Math.max(0, P.wk.on - dt * 5); if (!a?.w?.tool && this.wBack !== undefined && (this.wWait -= dt) < 0) { const b = this.wBack; this.wBack = undefined; if (P.next === undefined && ['axe', 'knife', 'shovel'].includes(P.tool) && b !== P.tool) P.equip(b); }
     if (!a) { P.stoop = 0; return; }
     const w = a.w, t0 = a.t; a.t -= dt; if (!P.ride && P.pos.distanceTo(a.p) > .5) { this.quit(); return; }
@@ -59,6 +62,8 @@ export const Hands = {
       if (a.h && w) { const k = Math.min(1, (t0 - Math.max(0, a.t)) / a.T); const d = Math.min(a.h - (w.hd || 0), a.h * k); if (d > 0) { w.hd = (w.hd || 0) + d; this.pass(d); if (this.act !== a) return; } } }
     if (a.t <= 0) { const q = w?.n ? Math.min(1, w.clean / Math.max(1, (w.done ?? 0) + 1)) : 0; if (a.h && (w?.hd || 0) < a.h - 1e-3) this.pass(a.h - (w?.hd || 0)); if (a.h) this.E.primeSky?.(); this.quit(1); a.f(q); if (w?.n && q >= .6 && !a.job) this.goodWork(a, q); if (w?.k === 'dig') this.tickDug(a); }
   },
+  dart(w) { const a = w.aim ?? .5, s = a < .028 ? 50 : a < .055 ? 25 : a < .09 ? 20 : a < .14 ? 15 + (R() * 4 | 0) : a < .22 ? 7 + (R() * 7 | 0) : 1 + (R() * 5 | 0); (w.sc ||= []).push(s); w.aim = undefined; const at = this.act?.at, d = this.E.cam.getWorldDirection(V(0, 0, 0)); setTimeout(() => { if (at) { const m = this.dartM ||= (() => { const g = new THREE.CylinderGeometry(.0035, .0035, .13, 6).rotateX(Math.PI / 2).translate(0, 0, .06), f = new THREE.ConeGeometry(.016, .05, 3).rotateX(-Math.PI / 2).translate(0, 0, .135); return [g, f]; })(), q = new THREE.Group(), an = R() * 6.28, r = s === 50 ? .004 : s > 18 ? .02 + a * .6 : s > 6 ? .07 + R() * .06 : .15 + R() * .05; q.add(new THREE.Mesh(m[0], new THREE.MeshStandardMaterial({ color: 0x8a7a4a, metalness: .6, roughness: .4 })), new THREE.Mesh(m[1], new THREE.MeshStandardMaterial({ color: [0xa02818, 0x24582c, 0x2a3f7a][w.sc.length % 3], roughness: .8 }))); const rt = V(-d.z, 0, d.x).normalize(); q.position.copy(at).addScaledVector(rt, Math.cos(an) * r).add(V(0, Math.sin(an) * r, 0)); q.lookAt(q.position.clone().sub(d)); this.E.scene.add(q); setTimeout(() => this.E.scene.remove(q), 14000); } this.snd.nz(.05, 'lowpass', 1400, 300, 1, .4); if (s === 50) this.snd.note(); this.ui.flash(s === 50 ? 'Bullseye' : '' + s); }, 240); },
+  darts() { if (this.act) return; this.begin({ l: 'Three darts', k: 'dart', t: 3.45, f: () => { const w = this.lastDarts, L = w?.sc || []; while (L.length < 3) L.push(1 + (R() * 8 | 0)); const n = L.reduce((a, b) => a + b, 0), M = this.places.mem, best = n > (M.dart3 || 0); if (best) M.dart3 = n; setTimeout(() => this.note(n >= 120 ? `${L.join(', ')}. That’s ${n}. Nobody saw it but the dog.` : best ? `${L.join(', ')}. ${n}. Your best yet.` : `${L.join(', ')}. ${n}. Your best is ${M.dart3}.`, best ? 'good' : ''), 500); this.s.mood = clamp(this.s.mood + (n >= 100 ? 6 : n >= 50 ? 3 : 1), 0, 100); } }); this.lastDarts = this.act?.w; },
   quit(ok) { this.act = null; this.pl.stoop = 0; if (!ok && this.tick) this.tick.helpT = 0; },
   goodWork(a, q) { // neat work on anything that is not a job
     this.s.mood = clamp(this.s.mood + 1.5, 0, 100); if (/dress the/i.test(a.l) && !this.free) { const k = ['venison', 'bearmeat', 'hare', 'game'].find(k => this.has(k)); if (k && q >= .75) { this.give(k, 1, true); this.note('Clean cuts. You get a bit more off him.', 'good'); } }
