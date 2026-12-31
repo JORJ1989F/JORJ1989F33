@@ -211,3 +211,13 @@ A long play session by a person, how hard the nights feel, sound, a controller, 
 - Nobody's file is fetched until they are about to be seen. With two of the old bodies gone, starting the game loads 740 KB less than 0.20
 - With "hill people" off, none of it is there and nothing is fetched
 - `tools/kin/` holds the scripts that made the bodies
+
+## 0.22: working with your hands
+- Everything that takes time is something you do, with a motion, a sound and a beat (`js/hands.js`): 115 odd jobs and the digging, cutting, hauling, scrubbing, cranking and searching at every place. You hold the axe, knife or shovel if you have one; if not, both hands do it
+- A ring closes on the key as each stroke lands. Tap with it and the work goes faster and comes out better: more spirits, more practice and something extra to take home. Leave it alone and the job takes as long as it always did
+- Jobs that take hours show the hours: the sun moves while you work
+- The journal remembers how well you have done each job
+- Do every job at a place and it is yours. Go by once a day and it does something for you
+- Tick digs next to you when you dig, and lies down when you sit. Now and then he finds something
+- Cabin jobs from the journal are done with your hands too, not in the blink of a menu
+- Fixed: if you went to Station 9 before Tick was home, Wren talked on the radio as if she were still at her desk. Now she says where she is
