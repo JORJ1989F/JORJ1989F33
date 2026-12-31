@@ -228,3 +228,9 @@ A long play session by a person, how hard the nights feel, sound, a controller, 
 - **Cooking**: turn the meat when it browns, and take food off when it is just right. It does you more good and it lifts your spirits. Leave it and it is only food
 - **Fishing**: strike fast when he bites and he starts tired. Turn away from where he is running and he tires faster. A fish near the top of its kind gets its name put up
 - **Darts** at the roadhouse are three real throws, with a score and a best
+
+## 0.24: what you leave behind
+- Finished jobs can be seen (`js/results.js`): the cans hang on the garden fence, the new shelf goes up and fills with what you whittle, the map you draw is on the wall, the wash is on the line that day, and your biggest fish get a board over the window
+- Every place you look after has a post with a dog's paw on it and a jar with a candle, which burns at night
+- Checked: all 115 jobs done from start to finish by script, a save made and loaded, a save from before 0.22 loaded, the first nights of the story, pictures at Low, High and effects off. A frame takes as long as it did in 0.21.1
+- Not checked: a real controller or phone, how the beat feels in the hand, and a full play-through
